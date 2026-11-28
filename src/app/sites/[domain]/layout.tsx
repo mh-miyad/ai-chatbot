@@ -1,11 +1,18 @@
 import { getSiteByDomain } from "@/lib/site-service";
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
-import type { CSSProperties, ReactNode } from "react";
+import { Suspense, type CSSProperties, type ReactNode } from "react";
 
 interface SiteLayoutProps {
   children: ReactNode;
   params: Promise<{ domain: string }>;
+}
+
+async function getCurrentYear(): Promise<number> {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
 }
 
 export async function generateMetadata({
@@ -31,11 +38,17 @@ export async function generateMetadata({
   };
 }
 
-export default async function SiteLayout({
-  children,
+async function TenantShell({
   params,
-}: SiteLayoutProps) {
-  const { domain } = await params;
+  children,
+}: {
+  params: Promise<{ domain: string }>;
+  children: ReactNode;
+}) {
+  const [{ domain }, currentYear] = await Promise.all([
+    params,
+    getCurrentYear(),
+  ]);
   const site = await getSiteByDomain(domain);
 
   if (!site) {
@@ -70,9 +83,23 @@ export default async function SiteLayout({
 
       <footer className="border-t border-zinc-200 bg-zinc-950 py-8 text-center text-sm text-zinc-400">
         <p>
-          © {new Date().getFullYear()} {site.shopName}. All rights reserved.
+          © {currentYear} {site.shopName}. All rights reserved.
         </p>
       </footer>
     </div>
+  );
+}
+
+export default function SiteLayout({ children, params }: SiteLayoutProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen animate-pulse bg-zinc-50">
+          <div className="h-16 border-b border-zinc-200 bg-white" />
+        </div>
+      }
+    >
+      <TenantShell params={params}>{children}</TenantShell>
+    </Suspense>
   );
 }

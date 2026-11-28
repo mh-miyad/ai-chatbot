@@ -39,7 +39,7 @@ export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const host = getCleanHost(request);
   const tenant = extractTenant(host);
-  console.log(request);
+
   if (!tenant) {
     if (pathname.startsWith("/sites")) {
       return NextResponse.rewrite(new URL("/not-found", request.url));
@@ -47,14 +47,11 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // টেন্যান্ট পাওয়া গেছে!
-  // ব্রাউজারে URL থাকবে mango.localhost:3000/?utm_source=fb
-  // কিন্তু Next.js ভেতরে রেন্ডার করবে /sites/mango/?utm_source=fb
   const rewritePath = `/sites/${tenant}${pathname === "/" ? "" : pathname}`;
   const rewriteUrl = new URL(`${rewritePath}${search}`, request.url);
 
   const response = NextResponse.rewrite(rewriteUrl);
-  // পরের Server Component-এ সহজে পড়ার জন্য কাস্টম হেডার (অপশনাল)
+
   response.headers.set("x-tenant-domain", tenant);
   return response;
 }
