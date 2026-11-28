@@ -16,13 +16,13 @@ interface NewShopModalProps {
 function TemplateIcon({ type }: { type: BusinessType }) {
   switch (type) {
     case "food":
-      return <Utensils className="h-4 w-4" />;
+      return <Utensils strokeWidth={1.5} className="h-3.5 w-3.5" />;
     case "fashion":
-      return <Shirt className="h-4 w-4" />;
+      return <Shirt strokeWidth={1.5} className="h-3.5 w-3.5" />;
     case "electronics":
-      return <Cpu className="h-4 w-4" />;
+      return <Cpu strokeWidth={1.5} className="h-3.5 w-3.5" />;
     case "general":
-      return <Store className="h-4 w-4" />;
+      return <Store strokeWidth={1.5} className="h-3.5 w-3.5" />;
   }
 }
 
@@ -79,38 +79,38 @@ export function NewShopModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0D10]/80 p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Create New Shop"
     >
-      <div className="w-full max-w-lg rounded-xl border border-zinc-800 bg-zinc-950 p-6 text-zinc-100 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
+      <div className="w-full max-w-md rounded-[8px] border border-white/[0.16] bg-[#12151B] p-4 text-[#F3F4F6]">
+        <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
           <div>
-            <h2 className="text-base font-bold text-white">
-              Create New Subdomain Shop
+            <h2 className="text-[13px] font-semibold text-[#F3F4F6]">
+              New Subdomain Shop
             </h2>
-            <p className="mt-0.5 text-xs text-zinc-400">
-              Pick a starter template and launch instantly on its own subdomain.
+            <p className="mt-0.5 font-mono text-[11px] text-[#6B7280]">
+              Select starter spec and allocate tenant slug
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-900 hover:text-white"
+            className="flex h-7 w-7 items-center justify-center rounded-[6px] text-[#9CA3AF] hover:bg-[#181C24] hover:text-[#F3F4F6]"
             aria-label="Close modal"
           >
-            <X className="h-4 w-4" />
+            <X strokeWidth={1.5} className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-5">
+        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {/* Starter Template Selection */}
           <div>
-            <span className="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Business Starter Template
+            <span className="block font-mono text-[11px] uppercase tracking-wider text-[#6B7280]">
+              Starter Template
             </span>
-            <div className="mt-2 grid grid-cols-2 gap-2.5">
+            <div className="mt-2 grid grid-cols-2 gap-2">
               {BUSINESS_TEMPLATE_OPTIONS.map((tpl) => {
                 const active = businessType === tpl.type;
                 return (
@@ -118,22 +118,24 @@ export function NewShopModal({
                     key={tpl.type}
                     type="button"
                     onClick={() => setBusinessType(tpl.type)}
-                    className={`flex flex-col items-start rounded-lg border p-3 text-left transition-colors ${
+                    className={`flex flex-col items-start rounded-[6px] border p-2.5 text-left transition-colors ${
                       active
-                        ? "border-orange-500 bg-zinc-900 text-white"
-                        : "border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-zinc-700"
+                        ? "border-[#3B82F6] bg-[#181C24] text-[#F3F4F6]"
+                        : "border-white/[0.08] bg-[#0B0D10]/50 text-[#9CA3AF] hover:border-white/[0.16]"
                     }`}
                   >
                     <div className="flex items-center gap-2">
                       <span
                         style={{ backgroundColor: tpl.accentColor }}
-                        className="flex h-7 w-7 items-center justify-center rounded-md text-white"
+                        className="flex h-6 w-6 items-center justify-center rounded-[4px] text-white"
                       >
                         <TemplateIcon type={tpl.type} />
                       </span>
-                      <span className="text-xs font-bold">{tpl.label}</span>
+                      <span className="text-[12px] font-medium text-[#F3F4F6]">
+                        {tpl.label}
+                      </span>
                     </div>
-                    <p className="mt-2 text-[11px] leading-snug text-zinc-400">
+                    <p className="mt-1.5 text-[11px] leading-snug text-[#6B7280]">
                       {tpl.tagline}
                     </p>
                   </button>
@@ -143,60 +145,59 @@ export function NewShopModal({
           </div>
 
           {/* Shop Name */}
-          <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
+          <label className="block text-[11px] font-medium text-[#9CA3AF]">
             Shop Name
             <input
               type="text"
               value={shopName}
               onChange={(e) => setShopName(e.target.value)}
               placeholder="যেমন: সুন্দরবন খাঁটি মধু ঘর"
-              className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-sm text-white outline-none focus:border-orange-500"
+              className="mt-1.5 h-[32px] w-full rounded-[6px] border border-white/[0.08] bg-[#181C24] px-2.5 text-[13px] text-[#F3F4F6] placeholder-[#6B7280] outline-none focus:border-[#3B82F6]"
             />
           </label>
 
           {/* Subdomain Slug */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
+            <label className="block text-[11px] font-medium text-[#9CA3AF]">
               Subdomain Slug
-              <div className="mt-1.5 flex items-center overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900 focus-within:border-orange-500">
+              <div className="mt-1.5 flex h-[32px] items-center overflow-hidden rounded-[6px] border border-white/[0.08] bg-[#181C24] focus-within:border-[#3B82F6]">
                 <input
                   type="text"
                   value={subdomain}
                   onChange={(e) => setSubdomain(normalizeSlug(e.target.value))}
                   placeholder="honey-bd"
-                  className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm text-white outline-none"
+                  className="h-full min-w-0 flex-1 bg-transparent px-2.5 font-mono text-[12px] text-[#F3F4F6] placeholder-[#6B7280] outline-none"
                 />
-                <span className="border-l border-zinc-800 bg-zinc-950 px-3 py-2.5 font-mono text-xs text-zinc-400">
+                <span className="flex h-full items-center border-l border-white/[0.08] bg-[#0B0D10] px-2.5 font-mono text-[11px] text-[#6B7280]">
                   .{rootDomain}
                 </span>
               </div>
             </label>
-            <p className="mt-1.5 text-[11px] text-zinc-500">
-              Lowercase letters, numbers, and hyphens only. Reserved: www, app,
-              api, admin.
+            <p className="mt-1 font-mono text-[10px] text-[#6B7280]">
+              a-z, 0-9, hyphen · reserved: www, app, api, admin
             </p>
           </div>
 
           {errorMsg && (
-            <div className="rounded-lg border border-red-900 bg-red-950/60 px-3 py-2 text-xs font-medium text-red-300">
+            <div className="rounded-[6px] border border-[#EF4444]/40 bg-[#EF4444]/10 px-2.5 py-2 text-[12px] text-[#EF4444]">
               {errorMsg}
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 border-t border-zinc-800 pt-4">
+          <div className="flex items-center justify-end gap-2 border-t border-white/[0.08] pt-3">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-300 hover:bg-zinc-900"
+              className="h-[30px] rounded-[6px] border border-white/[0.08] bg-[#181C24] px-3 text-[12px] font-medium text-[#9CA3AF] hover:border-white/[0.16] hover:text-[#F3F4F6]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="rounded-lg bg-orange-600 px-4 py-2 text-xs font-bold text-white hover:bg-orange-500 disabled:opacity-50"
+              className="h-[30px] rounded-[6px] bg-[#3B82F6] px-3.5 text-[12px] font-medium text-white hover:bg-[#2563EB] disabled:opacity-50"
             >
-              {isPending ? "Creating Shop..." : "Create & Open in Studio"}
+              {isPending ? "Creating..." : "Create Shop"}
             </button>
           </div>
         </form>

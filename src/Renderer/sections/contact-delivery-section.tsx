@@ -55,6 +55,7 @@ export function ContactDeliverySection({
       <div className="mx-auto max-w-5xl px-4">
         {editor ? (
           editor.context.renderEditable({
+            fieldKey: "heading",
             value: props.heading,
             onCommit: (heading) => editor.onChange({ heading }),
             as: "h2",
@@ -77,7 +78,7 @@ export function ContactDeliverySection({
             <div className="mt-4 space-y-3 text-sm">
               <div className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-white p-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--brand-primary)] text-white">
-                  <Phone className="h-4 w-4" />
+                  <Phone strokeWidth={1.5} className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium text-zinc-500">
@@ -85,6 +86,7 @@ export function ContactDeliverySection({
                   </p>
                   {editor ? (
                     editor.context.renderEditable({
+                      fieldKey: "phone",
                       value: props.phone,
                       onCommit: (phone) => editor.onChange({ phone }),
                       as: "p",
@@ -105,7 +107,7 @@ export function ContactDeliverySection({
 
               <div className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-white p-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-emerald-700 text-white">
-                  <MessageCircle className="h-4 w-4" />
+                  <MessageCircle strokeWidth={1.5} className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium text-zinc-500">
@@ -113,6 +115,7 @@ export function ContactDeliverySection({
                   </p>
                   {editor ? (
                     editor.context.renderEditable({
+                      fieldKey: "whatsappNumber",
                       value: props.whatsappNumber,
                       onCommit: (whatsappNumber) =>
                         editor.onChange({ whatsappNumber }),
@@ -136,7 +139,7 @@ export function ContactDeliverySection({
 
               <div className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-white p-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-zinc-900 text-white">
-                  <Globe className="h-4 w-4" />
+                  <Globe strokeWidth={1.5} className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium text-zinc-500">
@@ -144,6 +147,7 @@ export function ContactDeliverySection({
                   </p>
                   {editor ? (
                     editor.context.renderEditable({
+                      fieldKey: "facebookUrl",
                       value: props.facebookUrl,
                       onCommit: (facebookUrl) =>
                         editor.onChange({ facebookUrl }),
@@ -167,12 +171,13 @@ export function ContactDeliverySection({
 
               <div className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-white p-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-zinc-200 text-zinc-900">
-                  <Clock className="h-4 w-4" />
+                  <Clock strokeWidth={1.5} className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium text-zinc-500">সাপোর্ট সময়</p>
                   {editor ? (
                     editor.context.renderEditable({
+                      fieldKey: "businessHours",
                       value: props.businessHours,
                       onCommit: (businessHours) =>
                         editor.onChange({ businessHours }),
@@ -195,7 +200,10 @@ export function ContactDeliverySection({
           <div className="flex flex-col justify-between gap-5 rounded-xl border border-zinc-200 bg-zinc-50 p-6">
             <div>
               <div className="flex items-center gap-2">
-                <Truck className="h-5 w-5 text-[var(--brand-primary)]" />
+                <Truck
+                  strokeWidth={1.5}
+                  className="h-5 w-5 text-[var(--brand-primary)]"
+                />
                 <h3 className="text-base font-bold text-zinc-950">
                   ডেলিভারি সময়সূচি
                 </h3>
@@ -207,9 +215,13 @@ export function ContactDeliverySection({
                     key={`timeline-${idx}-${line.slice(0, 12)}`}
                     className="flex items-start gap-2.5"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-primary)]" />
+                    <CheckCircle2
+                      strokeWidth={1.5}
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-primary)]"
+                    />
                     {editor ? (
                       editor.context.renderEditable({
+                        fieldKey: `deliveryTimeline.${idx}`,
                         value: line,
                         onCommit: (next) =>
                           editor.onChangeTimelineItem(idx, next),
@@ -228,9 +240,13 @@ export function ContactDeliverySection({
 
             <div className="rounded-lg border border-zinc-200 bg-white p-4">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-[var(--brand-primary)]" />
+                <ShieldCheck
+                  strokeWidth={1.5}
+                  className="h-4 w-4 text-[var(--brand-primary)]"
+                />
                 {editor ? (
                   editor.context.renderEditable({
+                    fieldKey: "returnPolicyTitle",
                     value: props.returnPolicyTitle,
                     onCommit: (returnPolicyTitle) =>
                       editor.onChange({ returnPolicyTitle }),
@@ -248,6 +264,7 @@ export function ContactDeliverySection({
 
               {editor ? (
                 editor.context.renderEditable({
+                  fieldKey: "returnPolicy",
                   value: props.returnPolicy,
                   onCommit: (returnPolicy) => editor.onChange({ returnPolicy }),
                   as: "p",

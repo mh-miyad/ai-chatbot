@@ -15,28 +15,25 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
+  ChevronRight,
   Copy,
   Download,
   ExternalLink,
   Eye,
   GripVertical,
-  LayoutGrid,
-  MessageSquareQuote,
+  LayoutPanelLeft,
   Monitor,
-  PhoneCall,
   Plus,
   Redo2,
   Rocket,
-  ShoppingBag,
   Smartphone,
-  Sparkles,
-  Store,
   Trash2,
   Undo2,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   type CSSProperties,
+  useCallback,
   useEffect,
   useMemo,
   useState,
@@ -64,41 +61,34 @@ interface VisualEditorProps {
   allDomains: string[];
 }
 
-const LAYER_LABELS: Record<SectionType, string> = {
-  hero: "Hero Banner",
-  features: "Features Grid",
-  reviews: "Customer Reviews",
-  order_form: "Order Form",
-  contact_delivery: "Contact & Delivery",
+const SECTION_META: Record<
+  SectionType,
+  { label: string; dotColor: string; shortTag: string }
+> = {
+  hero: { label: "Hero Banner", dotColor: "#60A5FA", shortTag: "hero" },
+  features: { label: "Features", dotColor: "#9CA3AF", shortTag: "features" },
+  reviews: { label: "Reviews", dotColor: "#60A5FA", shortTag: "reviews" },
+  order_form: {
+    label: "Order Form",
+    dotColor: "#22C55E",
+    shortTag: "order_form",
+  },
+  contact_delivery: {
+    label: "Contact & Policy",
+    dotColor: "#9CA3AF",
+    shortTag: "contact",
+  },
 };
 
-const ADD_SECTION_OPTIONS: readonly {
-  type: SectionType;
-  label: string;
-}[] = [
-  { type: "hero", label: "Hero Banner" },
-  { type: "features", label: "Features Grid" },
-  { type: "reviews", label: "Customer Reviews" },
-  { type: "order_form", label: "COD Order Form" },
-  { type: "contact_delivery", label: "Contact & Delivery" },
+const ADD_SECTION_TYPES: readonly SectionType[] = [
+  "hero",
+  "features",
+  "reviews",
+  "order_form",
+  "contact_delivery",
 ];
 
-function SectionTypeIcon({ type }: { type: SectionType }) {
-  switch (type) {
-    case "hero":
-      return <Sparkles className="h-3.5 w-3.5 text-orange-500" />;
-    case "features":
-      return <LayoutGrid className="h-3.5 w-3.5 text-orange-500" />;
-    case "reviews":
-      return <MessageSquareQuote className="h-3.5 w-3.5 text-orange-500" />;
-    case "order_form":
-      return <ShoppingBag className="h-3.5 w-3.5 text-orange-500" />;
-    case "contact_delivery":
-      return <PhoneCall className="h-3.5 w-3.5 text-orange-500" />;
-  }
-}
-
-function SortableLayerItem({
+function SortableLayerRow({
   section,
   isSelected,
   onSelect,
@@ -119,47 +109,62 @@ function SortableLayerItem({
     transition,
   };
 
+  const meta = SECTION_META[section.type];
+
   return (
     <div
       ref={setNodeRef}
       style={style}
-      className={`group flex items-center justify-between rounded-md border px-2.5 py-2 text-xs ${
+      className={`group relative flex h-[30px] items-center justify-between gap-1 rounded-[6px] border px-1.5 transition-colors ${
         isSelected
-          ? "border-orange-500 bg-zinc-900 text-white"
-          : "border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-zinc-700"
+          ? "border-[#3B82F6]/60 bg-[#181C24] text-[#F3F4F6]"
+          : "border-transparent bg-transparent text-[#9CA3AF] hover:border-white/[0.08] hover:bg-[#181C24]/50 hover:text-[#F3F4F6]"
       }`}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-2">
+      {isSelected && (
+        <span
+          aria-hidden="true"
+          className="absolute top-1.5 bottom-1.5 left-0 w-[2px] rounded-full bg-[#3B82F6]"
+        />
+      )}
+
+      <div className="flex min-w-0 flex-1 items-center gap-1.5">
         <button
           type="button"
           {...attributes}
           {...listeners}
-          className="cursor-grab text-zinc-500 hover:text-zinc-200 active:cursor-grabbing"
+          className="flex h-5 w-4 shrink-0 cursor-grab items-center justify-center text-[#6B7280] hover:text-[#F3F4F6] active:cursor-grabbing"
           aria-label="Drag layer to reorder"
         >
-          <GripVertical className="h-3.5 w-3.5" />
+          <GripVertical strokeWidth={1.5} className="h-3.5 w-3.5" />
         </button>
+
+        <span
+          className="h-1.5 w-1.5 shrink-0 rounded-full"
+          style={{ backgroundColor: meta.dotColor }}
+        />
+
         <button
           type="button"
           onClick={onSelect}
-          className="min-w-0 flex-1 truncate text-left font-medium"
+          className="min-w-0 flex-1 truncate text-left font-mono text-[12px]"
         >
-          {LAYER_LABELS[section.type]}
+          {meta.shortTag}
         </button>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+      <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             onDuplicate();
           }}
-          className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white"
+          className="flex h-5 w-5 items-center justify-center rounded-[4px] text-[#6B7280] hover:bg-white/[0.08] hover:text-[#F3F4F6]"
           title="Duplicate"
           aria-label="Duplicate section"
         >
-          <Copy className="h-3 w-3" />
+          <Copy strokeWidth={1.5} className="h-3 w-3" />
         </button>
         <button
           type="button"
@@ -167,11 +172,11 @@ function SortableLayerItem({
             e.stopPropagation();
             onDelete();
           }}
-          className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-red-400"
+          className="flex h-5 w-5 items-center justify-center rounded-[4px] text-[#6B7280] hover:bg-[#EF4444]/15 hover:text-[#EF4444]"
           title="Delete"
           aria-label="Delete section"
         >
-          <Trash2 className="h-3 w-3" />
+          <Trash2 strokeWidth={1.5} className="h-3 w-3" />
         </button>
       </div>
     </div>
@@ -181,17 +186,21 @@ function SortableLayerItem({
 export function VisualEditor({ initialSite, allDomains }: VisualEditorProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [statusNote, setStatusNote] = useState<string | null>(null);
   const [isNewShopOpen, setIsNewShopOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   const site = useEditorStore((s) => s.site);
   const selectedSectionId = useEditorStore((s) => s.selectedSectionId);
+  const activeFieldKey = useEditorStore((s) => s.activeFieldKey);
   const viewport = useEditorStore((s) => s.viewport);
   const isDirty = useEditorStore((s) => s.isDirty);
 
   const initSite = useEditorStore((s) => s.initSite);
   const selectSection = useEditorStore((s) => s.selectSection);
+  const selectAdjacentSection = useEditorStore((s) => s.selectAdjacentSection);
+  const setActiveFieldKey = useEditorStore((s) => s.setActiveFieldKey);
+  const setInspectorTab = useEditorStore((s) => s.setInspectorTab);
   const setViewport = useEditorStore((s) => s.setViewport);
   const markClean = useEditorStore((s) => s.markClean);
   const updateShopMeta = useEditorStore((s) => s.updateShopMeta);
@@ -216,34 +225,117 @@ export function VisualEditor({ initialSite, allDomains }: VisualEditorProps) {
     useEditorStore.temporal.getState().clear();
   }, [initialSite, initSite]);
 
-  // Keyboard shortcuts: Ctrl+Z / Ctrl+Y (skipped while typing inside form inputs)
+  const handlePublish = useCallback(() => {
+    const currentSite = useEditorStore.getState().site;
+    if (!currentSite) return;
+    setStatusNote(null);
+    startTransition(async () => {
+      const res = await publishSiteAction(currentSite);
+      if (res.ok) {
+        markClean();
+        setStatusNote("PUBLISHED");
+        setTimeout(() => setStatusNote(null), 2400);
+      } else {
+        setStatusNote(res.error ?? "PUBLISH FAILED");
+      }
+    });
+  }, [markClean]);
+
+  // Global Studio Keyboard Ergonomics
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      const activeEl = document.activeElement;
-      if (
-        activeEl instanceof HTMLInputElement ||
-        activeEl instanceof HTMLTextAreaElement ||
-        activeEl instanceof HTMLSelectElement ||
-        (activeEl instanceof HTMLElement && activeEl.isContentEditable)
-      ) {
+      const mod = e.ctrlKey || e.metaKey;
+      const keyLower = e.key.toLowerCase();
+
+      // Always intercept Ctrl/Cmd+S to publish instead of opening browser Save dialog
+      if (mod && keyLower === "s") {
+        e.preventDefault();
+        handlePublish();
         return;
       }
 
-      if (!(e.ctrlKey || e.metaKey)) return;
-      if (e.key.toLowerCase() === "z" && !e.shiftKey) {
+      const activeEl = document.activeElement;
+      const isTypingTarget =
+        activeEl instanceof HTMLInputElement ||
+        activeEl instanceof HTMLTextAreaElement ||
+        activeEl instanceof HTMLSelectElement ||
+        (activeEl instanceof HTMLElement && activeEl.isContentEditable);
+
+      if (isTypingTarget) return;
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (isPreviewOpen) {
+          setIsPreviewOpen(false);
+          return;
+        }
+        if (isNewShopOpen) {
+          setIsNewShopOpen(false);
+          return;
+        }
+        const state = useEditorStore.getState();
+        if (state.activeFieldKey) {
+          state.setActiveFieldKey(null);
+        } else if (state.selectedSectionId) {
+          state.selectSection(null);
+        }
+        return;
+      }
+
+      if (isPreviewOpen || isNewShopOpen) return;
+
+      if (mod && keyLower === "z" && !e.shiftKey) {
         e.preventDefault();
         useEditorStore.temporal.getState().undo();
-      } else if (
-        e.key.toLowerCase() === "y" ||
-        (e.key.toLowerCase() === "z" && e.shiftKey)
-      ) {
+        return;
+      }
+
+      if (mod && (keyLower === "y" || (keyLower === "z" && e.shiftKey))) {
         e.preventDefault();
         useEditorStore.temporal.getState().redo();
+        return;
+      }
+
+      if (mod && keyLower === "d") {
+        const currentSelected = useEditorStore.getState().selectedSectionId;
+        if (currentSelected) {
+          e.preventDefault();
+          duplicateSection(currentSelected);
+        }
+        return;
+      }
+
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        selectAdjacentSection("prev");
+        return;
+      }
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        selectAdjacentSection("next");
+        return;
+      }
+
+      if (e.key === "Delete" || e.key === "Backspace") {
+        const currentSelected = useEditorStore.getState().selectedSectionId;
+        if (currentSelected) {
+          e.preventDefault();
+          removeSection(currentSelected);
+        }
       }
     }
+
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [
+    duplicateSection,
+    handlePublish,
+    isNewShopOpen,
+    isPreviewOpen,
+    removeSection,
+    selectAdjacentSection,
+  ]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -259,27 +351,14 @@ export function VisualEditor({ initialSite, allDomains }: VisualEditorProps) {
   const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "localhost:3000";
   const liveUrl = `http://${site.subdomain}.${rootDomain}`;
   const sectionIds = site.sections.map((s) => s.id);
+  const selectedSection =
+    site.sections.find((s) => s.id === selectedSectionId) ?? null;
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
     if (over && active.id !== over.id) {
       reorderSections(String(active.id), String(over.id));
     }
-  }
-
-  function handlePublish() {
-    if (!site) return;
-    setStatusMsg(null);
-    startTransition(async () => {
-      const res = await publishSiteAction(site);
-      if (res.ok) {
-        markClean();
-        setStatusMsg("Published live");
-        setTimeout(() => setStatusMsg(null), 2500);
-      } else {
-        setStatusMsg(res.error ?? "Publish failed");
-      }
-    });
   }
 
   function handleExportHtml() {
@@ -294,8 +373,8 @@ export function VisualEditor({ initialSite, allDomains }: VisualEditorProps) {
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-    setStatusMsg(`Exported ${site.subdomain}-landing.html`);
-    setTimeout(() => setStatusMsg(null), 2500);
+    setStatusNote("HTML EXPORTED");
+    setTimeout(() => setStatusNote(null), 2400);
   }
 
   function createEditorContext(
@@ -304,12 +383,19 @@ export function VisualEditor({ initialSite, allDomains }: VisualEditorProps) {
   ): SectionEditorContext {
     return {
       isSelected,
+      activeFieldKey: isSelected ? activeFieldKey : null,
       renderEditable: (slot) => (
         <InlineEditableText
+          fieldKey={slot.fieldKey}
           value={slot.value}
           onCommit={slot.onCommit}
           isSectionSelected={isSelected}
-          onRequestSelect={() => selectSection(sectionId)}
+          isFieldHighlighted={isSelected && activeFieldKey === slot.fieldKey}
+          onRequestSelect={() => {
+            selectSection(sectionId);
+            setInspectorTab("element");
+          }}
+          onActiveFieldChange={(nextKey) => setActiveFieldKey(nextKey)}
           as={slot.as}
           multiline={slot.multiline}
           placeholder={slot.placeholder}
@@ -326,14 +412,22 @@ export function VisualEditor({ initialSite, allDomains }: VisualEditorProps) {
   } as CSSProperties;
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-zinc-950 text-zinc-100">
-      {/* TOP TOOLBAR */}
-      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-zinc-800 px-4">
-        <div className="flex items-center gap-2.5">
-          <span className="flex items-center gap-1.5 text-sm font-bold tracking-tight text-white">
-            <Store className="h-4 w-4 text-orange-500" />
-            Page Studio
-          </span>
+    <div className="flex h-screen flex-col overflow-hidden bg-[#0B0D10] text-[#F3F4F6]">
+      {/* COMPACT TOP BAR (44px, #12151B) */}
+      <header className="flex h-[44px] shrink-0 items-center justify-between gap-2 border-b border-white/[0.08] bg-[#12151B] px-3">
+        {/* Left: Workspace Icon + Shop Switcher + Status Pill */}
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 pr-1">
+            <LayoutPanelLeft
+              strokeWidth={1.5}
+              className="h-[15px] w-[15px] text-[#60A5FA]"
+            />
+            <span className="text-[12px] font-semibold tracking-tight text-[#F3F4F6]">
+              Studio
+            </span>
+          </div>
+
+          <span className="h-4 w-px bg-white/[0.08]" />
 
           <select
             value={site.subdomain}
@@ -341,7 +435,7 @@ export function VisualEditor({ initialSite, allDomains }: VisualEditorProps) {
             onChange={(e) =>
               router.push(`/dashboard/editor?shop=${e.target.value}`)
             }
-            className="rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-100 outline-none focus:border-orange-500"
+            className="h-[28px] rounded-[6px] border border-white/[0.08] bg-[#181C24] px-2 font-mono text-[12px] text-[#F3F4F6] outline-none hover:border-white/[0.16] focus:border-[#3B82F6]"
           >
             {allDomains.map((d) => (
               <option key={d} value={d}>
@@ -353,98 +447,119 @@ export function VisualEditor({ initialSite, allDomains }: VisualEditorProps) {
           <button
             type="button"
             onClick={() => setIsNewShopOpen(true)}
-            className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-xs font-semibold text-zinc-100 hover:border-orange-500 hover:bg-zinc-800"
+            className="inline-flex h-[28px] items-center gap-1 rounded-[6px] border border-white/[0.08] bg-[#181C24] px-2 text-[12px] font-medium text-[#9CA3AF] hover:border-white/[0.16] hover:text-[#F3F4F6]"
+            title="Create new subdomain shop"
           >
-            <Plus className="h-3.5 w-3.5 text-orange-500" />
-            New Shop
+            <Plus strokeWidth={1.5} className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">New</span>
           </button>
 
-          {isDirty && (
-            <span className="rounded bg-amber-950 px-2 py-0.5 text-[11px] font-medium text-amber-300">
-              Unsaved
+          {/* Live / Edited Status Pill */}
+          {isDirty ? (
+            <span className="inline-flex h-[22px] items-center gap-1.5 rounded-[4px] border border-[#60A5FA]/25 bg-[#60A5FA]/10 px-2 font-mono text-[11px] tabular-nums text-[#60A5FA]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#60A5FA]" />
+              EDITED
+            </span>
+          ) : (
+            <span className="inline-flex h-[22px] items-center gap-1.5 rounded-[4px] border border-[#22C55E]/25 bg-[#22C55E]/10 px-2 font-mono text-[11px] tabular-nums text-[#22C55E]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
+              LIVE
             </span>
           )}
-          {statusMsg && (
-            <span className="rounded bg-emerald-950 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
-              {statusMsg}
+
+          {statusNote && (
+            <span className="hidden rounded-[4px] border border-white/[0.08] bg-[#181C24] px-2 py-0.5 font-mono text-[11px] text-[#9CA3AF] xl:inline">
+              {statusNote}
             </span>
           )}
         </div>
 
-        {/* Center: Viewport + Undo/Redo */}
+        {/* Center: Viewport Segmented Switcher + Undo / Redo */}
         <div className="flex items-center gap-2">
-          <div className="flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5">
+          <div className="flex h-[28px] items-center rounded-[6px] border border-white/[0.08] bg-[#0B0D10] p-0.5 font-mono text-[11px] tabular-nums">
             <button
               type="button"
               onClick={() => setViewport("desktop")}
-              className={`rounded px-2 py-1 ${
+              className={`inline-flex h-[22px] items-center gap-1.5 rounded-[4px] px-2 transition-colors ${
                 viewport === "desktop"
-                  ? "bg-zinc-800 text-white"
-                  : "text-zinc-400"
+                  ? "bg-[#181C24] text-[#F3F4F6]"
+                  : "text-[#6B7280] hover:text-[#9CA3AF]"
               }`}
-              title="Desktop View"
-              aria-label="Desktop View"
+              title="Desktop 1024px"
+              aria-label="Desktop 1024px viewport"
             >
-              <Monitor className="h-4 w-4" />
+              <Monitor strokeWidth={1.5} className="h-3.5 w-3.5" />
+              <span className="hidden md:inline">1024px</span>
             </button>
             <button
               type="button"
               onClick={() => setViewport("mobile")}
-              className={`rounded px-2 py-1 ${
+              className={`inline-flex h-[22px] items-center gap-1.5 rounded-[4px] px-2 transition-colors ${
                 viewport === "mobile"
-                  ? "bg-zinc-800 text-white"
-                  : "text-zinc-400"
+                  ? "bg-[#181C24] text-[#F3F4F6]"
+                  : "text-[#6B7280] hover:text-[#9CA3AF]"
               }`}
-              title="Mobile View"
-              aria-label="Mobile View"
+              title="Mobile 390px"
+              aria-label="Mobile 390px viewport"
             >
-              <Smartphone className="h-4 w-4" />
+              <Smartphone strokeWidth={1.5} className="h-3.5 w-3.5" />
+              <span className="hidden md:inline">390px</span>
             </button>
           </div>
 
-          <div className="flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5">
+          <div className="flex h-[28px] items-center rounded-[6px] border border-white/[0.08] bg-[#0B0D10] p-0.5">
             <button
               type="button"
               disabled={pastCount === 0}
               onClick={() => useEditorStore.temporal.getState().undo()}
-              className="rounded px-2 py-1 text-zinc-300 hover:bg-zinc-800 disabled:opacity-30"
+              className="inline-flex h-[22px] items-center gap-1 rounded-[4px] px-1.5 text-[#9CA3AF] hover:bg-[#181C24] hover:text-[#F3F4F6] disabled:opacity-30"
               title="Undo (Ctrl+Z)"
-              aria-label="Undo"
+              aria-label="Undo (Ctrl+Z)"
             >
-              <Undo2 className="h-4 w-4" />
+              <Undo2 strokeWidth={1.5} className="h-3.5 w-3.5" />
+              {pastCount > 0 && (
+                <span className="font-mono text-[10px] tabular-nums text-[#6B7280]">
+                  {pastCount}
+                </span>
+              )}
             </button>
             <button
               type="button"
               disabled={futureCount === 0}
               onClick={() => useEditorStore.temporal.getState().redo()}
-              className="rounded px-2 py-1 text-zinc-300 hover:bg-zinc-800 disabled:opacity-30"
-              title="Redo (Ctrl+Y)"
-              aria-label="Redo"
+              className="inline-flex h-[22px] items-center gap-1 rounded-[4px] px-1.5 text-[#9CA3AF] hover:bg-[#181C24] hover:text-[#F3F4F6] disabled:opacity-30"
+              title="Redo (Ctrl+Shift+Z)"
+              aria-label="Redo (Ctrl+Shift+Z)"
             >
-              <Redo2 className="h-4 w-4" />
+              <Redo2 strokeWidth={1.5} className="h-3.5 w-3.5" />
+              {futureCount > 0 && (
+                <span className="font-mono text-[10px] tabular-nums text-[#6B7280]">
+                  {futureCount}
+                </span>
+              )}
             </button>
           </div>
         </div>
 
-        {/* Right: Single-HTML Preview/Export + Live Site + Publish */}
-        <div className="flex items-center gap-2">
+        {/* Right: Preview HTML, Export HTML, Live Link, Publish (#3B82F6 CTA) */}
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setIsPreviewOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-800"
+            className="inline-flex h-[30px] items-center gap-1.5 rounded-[6px] border border-white/[0.08] bg-[#181C24] px-2.5 text-[12px] font-medium text-[#9CA3AF] hover:border-white/[0.16] hover:text-[#F3F4F6]"
             title="Preview standalone Single-HTML output"
           >
-            <Eye className="h-3.5 w-3.5" />
-            <span className="hidden xl:inline">Preview HTML</span>
+            <Eye strokeWidth={1.5} className="h-[15px] w-[15px]" />
+            <span className="hidden xl:inline">Preview</span>
           </button>
 
           <button
             type="button"
             onClick={handleExportHtml}
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-800"
-            title="Download standalone .html landing page"
+            className="inline-flex h-[30px] items-center gap-1.5 rounded-[6px] border border-white/[0.08] bg-[#181C24] px-2.5 text-[12px] font-medium text-[#F3F4F6] hover:border-white/[0.16]"
+            title="Export standalone .html file"
           >
-            <Download className="h-3.5 w-3.5" />
+            <Download strokeWidth={1.5} className="h-[15px] w-[15px]" />
             <span className="hidden lg:inline">Export HTML</span>
           </button>
 
@@ -452,33 +567,40 @@ export function VisualEditor({ initialSite, allDomains }: VisualEditorProps) {
             href={liveUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 px-2.5 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-900"
+            className="inline-flex h-[30px] items-center gap-1.5 rounded-[6px] border border-white/[0.08] bg-[#181C24] px-2.5 text-[12px] font-medium text-[#9CA3AF] hover:border-white/[0.16] hover:text-[#F3F4F6]"
+            title={`Open ${liveUrl}`}
           >
-            <span className="hidden md:inline">Live Site</span>
-            <ExternalLink className="h-3.5 w-3.5" />
+            <span className="hidden md:inline">Live</span>
+            <ExternalLink strokeWidth={1.5} className="h-[15px] w-[15px]" />
           </a>
 
           <button
             type="button"
             disabled={isPending}
             onClick={handlePublish}
-            className="inline-flex items-center gap-1.5 rounded-md bg-orange-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-orange-500 disabled:opacity-50"
+            className="inline-flex h-[30px] items-center gap-1.5 rounded-[6px] bg-[#3B82F6] px-3 text-[12px] font-medium text-white transition-colors hover:bg-[#2563EB] disabled:opacity-50"
+            title="Publish changes (Ctrl+S)"
           >
-            <Rocket className="h-3.5 w-3.5" />
-            {isPending ? "Publishing..." : "Publish"}
+            <Rocket strokeWidth={1.5} className="h-[15px] w-[15px]" />
+            <span>{isPending ? "Publishing..." : "Publish"}</span>
           </button>
         </div>
       </header>
 
-      {/* MAIN 3-COLUMN STUDIO */}
+      {/* MAIN 3-COLUMN WORKSPACE */}
       <div className="flex min-h-0 flex-1">
-        {/* LEFT SIDEBAR: LAYERS + ADD BLOCKS */}
-        <aside className="flex w-64 shrink-0 flex-col border-r border-zinc-800 bg-zinc-950 p-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-            Page Layers (Drag to Reorder)
-          </p>
+        {/* LEFT LAYER TREE PANEL (240px, #12151B) */}
+        <aside className="flex w-[240px] shrink-0 flex-col border-r border-white/[0.08] bg-[#12151B]">
+          <div className="flex h-9 shrink-0 items-center justify-between border-b border-white/[0.08] px-3">
+            <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">
+              Layers
+            </span>
+            <span className="rounded-[4px] bg-[#181C24] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#9CA3AF]">
+              {site.sections.length}
+            </span>
+          </div>
 
-          <div className="mt-3 flex-1 space-y-2 overflow-y-auto">
+          <div className="studio-scroll flex-1 space-y-1 overflow-y-auto p-2">
             <DndContext
               id="editor-layers-dnd"
               sensors={sensors}
@@ -490,7 +612,7 @@ export function VisualEditor({ initialSite, allDomains }: VisualEditorProps) {
                 strategy={verticalListSortingStrategy}
               >
                 {site.sections.map((section) => (
-                  <SortableLayerItem
+                  <SortableLayerRow
                     key={section.id}
                     section={section}
                     isSelected={selectedSectionId === section.id}
@@ -503,37 +625,63 @@ export function VisualEditor({ initialSite, allDomains }: VisualEditorProps) {
             </DndContext>
           </div>
 
-          <div className="border-t border-zinc-800 pt-3">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+          {/* Add Section Technical Spec List */}
+          <div className="border-t border-white/[0.08] p-2.5">
+            <p className="mb-2 px-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#6B7280]">
               Add Section
             </p>
-            <div className="grid gap-1.5">
-              {ADD_SECTION_OPTIONS.map((item) => (
-                <button
-                  key={item.type}
-                  type="button"
-                  onClick={() => addSection(item.type)}
-                  className="flex items-center gap-2 rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 hover:border-zinc-700 hover:bg-zinc-800"
-                >
-                  <SectionTypeIcon type={item.type} />
-                  {item.label}
-                </button>
-              ))}
+            <div className="space-y-1">
+              {ADD_SECTION_TYPES.map((type) => {
+                const meta = SECTION_META[type];
+                return (
+                  <button
+                    key={type}
+                    type="button"
+                    onClick={() => addSection(type)}
+                    className="flex h-[32px] w-full items-center justify-between rounded-[6px] border border-white/[0.08] bg-[#181C24]/50 px-2.5 text-[12px] text-[#9CA3AF] transition-colors hover:border-white/[0.16] hover:bg-[#181C24] hover:text-[#F3F4F6]"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span
+                        className="h-1.5 w-1.5 rounded-full"
+                        style={{ backgroundColor: meta.dotColor }}
+                      />
+                      <span className="font-medium">{meta.label}</span>
+                    </span>
+                    <Plus
+                      strokeWidth={1.5}
+                      className="h-3.5 w-3.5 text-[#6B7280]"
+                    />
+                  </button>
+                );
+              })}
             </div>
           </div>
         </aside>
 
-        {/* CENTER CANVAS: DIRECT ON-CANVAS DND + INLINE TEXT EDITING */}
-        <main className="flex-1 overflow-y-auto bg-zinc-900 p-6">
+        {/* CENTER TECHNICAL CANVAS (#0B0D10 + 20px DOT GRID) */}
+        <main
+          onClick={() => {
+            selectSection(null);
+            setActiveFieldKey(null);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              selectSection(null);
+              setActiveFieldKey(null);
+            }
+          }}
+          className="studio-dot-grid studio-scroll flex-1 overflow-y-auto p-6"
+        >
           <div
             style={canvasThemeVars}
-            className={`mx-auto min-h-full overflow-hidden rounded-xl border border-zinc-700 bg-[var(--brand-surface)] text-zinc-900 shadow-2xl transition-all duration-200 ${
-              viewport === "mobile" ? "w-[390px]" : "w-full max-w-5xl"
+            className={`mx-auto min-h-full overflow-hidden rounded-[8px] border border-white/[0.14] bg-[var(--brand-surface)] text-zinc-900 transition-all duration-150 ${
+              viewport === "mobile" ? "w-[390px]" : "w-full max-w-[1024px]"
             }`}
           >
-            {/* Preview Header */}
+            {/* Preview Site Header */}
             <div className="flex items-center justify-between border-b border-zinc-200 bg-white px-4 py-3">
               <InlineEditableText
+                fieldKey="shopName"
                 value={site.shopName}
                 onCommit={(next) =>
                   updateShopMeta((s) => {
@@ -541,17 +689,23 @@ export function VisualEditor({ initialSite, allDomains }: VisualEditorProps) {
                   })
                 }
                 isSectionSelected={true}
+                isFieldHighlighted={activeFieldKey === "shopName"}
+                onRequestSelect={() => {
+                  selectSection(null);
+                  setInspectorTab("theme");
+                }}
+                onActiveFieldChange={(key) => setActiveFieldKey(key)}
                 as="span"
                 placeholder="Shop Name"
                 className="font-bold text-zinc-950"
                 ariaLabel="Edit shop name"
               />
-              <span className="rounded-md bg-[var(--brand-primary)] px-3 py-1 text-xs font-semibold text-white">
+              <span className="rounded-[6px] bg-[var(--brand-primary)] px-3 py-1 text-xs font-semibold text-white">
                 অর্ডার করুন
               </span>
             </div>
 
-            {/* Sortable Interactive Canvas Sections */}
+            {/* Sortable 3-State Interactive Sections */}
             <DndContext
               id="editor-canvas-dnd"
               sensors={sensors}
@@ -592,6 +746,11 @@ export function VisualEditor({ initialSite, allDomains }: VisualEditorProps) {
                                   Object.assign(sec.props, patch);
                                 }
                               }),
+                            onFocusPricingField: (fieldKey) => {
+                              selectSection(section.id);
+                              setInspectorTab("pricing");
+                              setActiveFieldKey(fieldKey);
+                            },
                           }}
                         />
                       )}
@@ -716,21 +875,103 @@ export function VisualEditor({ initialSite, allDomains }: VisualEditorProps) {
 
             {site.sections.length === 0 && (
               <div className="flex flex-col items-center justify-center py-24 text-center text-zinc-500">
-                <p className="text-sm font-semibold">
-                  No sections on this page
-                </p>
-                <p className="mt-1 text-xs">
-                  Add a Hero, Features, Reviews, or Order Form from the left
-                  panel.
+                <p className="text-sm font-semibold">No sections on canvas</p>
+                <p className="mt-1 font-mono text-xs text-zinc-400">
+                  Add a section from the left panel to begin.
                 </p>
               </div>
             )}
           </div>
         </main>
 
-        {/* RIGHT INSPECTOR */}
+        {/* RIGHT COLLAPSIBLE INSPECTOR (300px, #12151B) */}
         <InspectorPanel />
       </div>
+
+      {/* BOTTOM TECHNICAL STATUS BAR (28px, #12151B, font-mono 11px) */}
+      <footer className="flex h-[28px] shrink-0 items-center justify-between gap-3 border-t border-white/[0.08] bg-[#12151B] px-3 font-mono text-[11px] text-[#9CA3AF]">
+        {/* Left: Interactive Selection Breadcrumb */}
+        <nav
+          aria-label="Selection breadcrumb"
+          className="flex min-w-0 items-center gap-1"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              selectSection(null);
+              setActiveFieldKey(null);
+              setInspectorTab("theme");
+            }}
+            className="truncate rounded-[4px] px-1 py-0.5 text-[#9CA3AF] hover:bg-[#181C24] hover:text-[#F3F4F6]"
+          >
+            {site.subdomain}.localhost
+          </button>
+
+          {selectedSection && (
+            <>
+              <ChevronRight
+                strokeWidth={1.5}
+                className="h-3 w-3 shrink-0 text-[#6B7280]"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  selectSection(selectedSection.id);
+                  setActiveFieldKey(null);
+                  setInspectorTab("element");
+                }}
+                className="truncate rounded-[4px] px-1 py-0.5 text-[#F3F4F6] hover:bg-[#181C24]"
+              >
+                {selectedSection.type}
+              </button>
+            </>
+          )}
+
+          {activeFieldKey && (
+            <>
+              <ChevronRight
+                strokeWidth={1.5}
+                className="h-3 w-3 shrink-0 text-[#6B7280]"
+              />
+              <span className="truncate rounded-[4px] bg-[#3B82F6]/15 px-1.5 py-0.5 text-[#60A5FA]">
+                {activeFieldKey}
+              </span>
+            </>
+          )}
+        </nav>
+
+        {/* Center: Keyboard Legend */}
+        <div className="hidden items-center gap-2 text-[#6B7280] lg:flex">
+          <span>⌘Z Undo</span>
+          <span>·</span>
+          <span>↑↓ Select</span>
+          <span>·</span>
+          <span>⌘D Dup</span>
+          <span>·</span>
+          <span>Del Remove</span>
+          <span>·</span>
+          <span>Esc Deselect</span>
+        </div>
+
+        {/* Right: Tabular Telemetry */}
+        <div className="flex shrink-0 items-center gap-2 tabular-nums text-[#9CA3AF]">
+          <span>{site.sections.length} sections</span>
+          <span className="text-[#6B7280]">·</span>
+          <span>{selectedSection ? "1 active" : "0 active"}</span>
+          <span className="text-[#6B7280]">·</span>
+          <span
+            className={
+              isPending
+                ? "text-[#60A5FA]"
+                : isDirty
+                  ? "text-[#60A5FA]"
+                  : "text-[#22C55E]"
+            }
+          >
+            {isPending ? "Publishing" : isDirty ? "Modified" : "Ready"}
+          </span>
+        </div>
+      </footer>
 
       {/* MODALS */}
       <NewShopModal

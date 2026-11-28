@@ -13,7 +13,7 @@ async function EditorLoader({ searchParams }: EditorPageProps) {
 
   if (!targetDomain) {
     return (
-      <div className="flex h-screen items-center justify-center bg-zinc-950 text-zinc-400">
+      <div className="flex h-screen items-center justify-center bg-[#0B0D10] font-mono text-[12px] text-[#6B7280]">
         No shops found.
       </div>
     );
@@ -29,8 +29,8 @@ export default function EditorPage({ searchParams }: EditorPageProps) {
   return (
     <Suspense
       fallback={
-        <div className="flex h-screen items-center justify-center bg-zinc-950 text-sm text-zinc-400">
-          Loading Page Studio...
+        <div className="flex h-screen items-center justify-center bg-[#0B0D10] font-mono text-[12px] text-[#6B7280]">
+          Loading Studio Workspace...
         </div>
       }
     >

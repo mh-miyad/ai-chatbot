@@ -17,7 +17,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import {
   ChevronDown,
-  ChevronUp,
+  ChevronRight,
   GripVertical,
   Lock,
   Plus,
@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { type CSSProperties, useState } from "react";
 import type { OrderField, OrderFieldType } from "@/lib/site-schema";
+import { useEditorStore } from "@/store/editor-store";
 
 interface FieldPreset {
   key: string;
@@ -73,7 +74,7 @@ const FIELD_PRESETS: readonly FieldPreset[] = [
   },
   {
     key: "note",
-    chipLabel: "Delivery Note",
+    chipLabel: "Note",
     create: () => ({
       name: "deliveryNote",
       label: "ডেলিভারি নোট",
@@ -98,11 +99,11 @@ const FIELD_PRESETS: readonly FieldPreset[] = [
 ];
 
 const FIELD_TYPES: readonly { value: OrderFieldType; label: string }[] = [
-  { value: "text", label: "Text Input" },
-  { value: "tel", label: "Phone (BD 01X)" },
-  { value: "textarea", label: "Multi-line Text" },
-  { value: "select", label: "Dropdown Select" },
-  { value: "radio", label: "Radio Chips" },
+  { value: "text", label: "Text" },
+  { value: "tel", label: "BD Phone (01X)" },
+  { value: "textarea", label: "Textarea" },
+  { value: "select", label: "Select" },
+  { value: "radio", label: "Radio" },
 ];
 
 function uniqueFieldName(
@@ -133,9 +134,9 @@ export function OrderFieldsEditor({
   fields,
   onChangeFields,
 }: OrderFieldsEditorProps) {
-  const [expandedId, setExpandedId] = useState<string | null>(
-    fields[0]?.id ?? null,
-  );
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const activeFieldKey = useEditorStore((s) => s.activeFieldKey);
+  const setActiveFieldKey = useEditorStore((s) => s.setActiveFieldKey);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -188,32 +189,23 @@ export function OrderFieldsEditor({
   }
 
   return (
-    <div className="space-y-3 border-t border-zinc-800 pt-4">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-          Form Fields ({fields.length})
-        </p>
-        <p className="mt-0.5 text-[11px] text-zinc-500">
-          Drag to reorder or add custom fields below.
-        </p>
-      </div>
-
-      {/* Quick-add preset pills */}
-      <div className="flex flex-wrap gap-1.5">
+    <div className="space-y-2.5">
+      {/* Compact quick-add preset pills */}
+      <div className="flex flex-wrap gap-1">
         {FIELD_PRESETS.map((preset) => (
           <button
             key={preset.key}
             type="button"
             onClick={() => handleAddPreset(preset)}
-            className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-[11px] font-medium text-zinc-200 hover:border-zinc-700 hover:bg-zinc-800"
+            className="inline-flex h-6 items-center gap-1 rounded-[4px] border border-white/[0.08] bg-[#181C24] px-2 font-mono text-[11px] text-[#9CA3AF] hover:border-white/[0.16] hover:text-[#F3F4F6]"
           >
-            <Plus className="h-3 w-3 text-orange-500" />
+            <Plus strokeWidth={1.5} className="h-3 w-3 text-[#60A5FA]" />
             {preset.chipLabel}
           </button>
         ))}
       </div>
 
-      {/* Sortable Field List */}
+      {/* Sortable compact rows */}
       <DndContext
         id={`order-fields-dnd-${sectionId}`}
         sensors={sensors}
@@ -224,19 +216,27 @@ export function OrderFieldsEditor({
           items={fields.map((f) => f.id)}
           strategy={verticalListSortingStrategy}
         >
-          <div className="space-y-2">
-            {fields.map((field) => (
-              <SortableFieldCard
-                key={field.id}
-                field={field}
-                isExpanded={expandedId === field.id}
-                onToggleExpand={() =>
-                  setExpandedId(expandedId === field.id ? null : field.id)
-                }
-                onUpdate={(patch) => handleUpdateField(field.id, patch)}
-                onRemove={() => handleRemoveField(field.id)}
-              />
-            ))}
+          <div className="space-y-1.5">
+            {fields.map((field) => {
+              const fieldKey = `fields.${field.id}`;
+              const isSyncedActive = activeFieldKey === fieldKey;
+              return (
+                <SortableFieldRow
+                  key={field.id}
+                  field={field}
+                  fieldKey={fieldKey}
+                  isSyncedActive={isSyncedActive}
+                  isExpanded={expandedId === field.id || isSyncedActive}
+                  onToggleExpand={() =>
+                    setExpandedId(expandedId === field.id ? null : field.id)
+                  }
+                  onFocusField={() => setActiveFieldKey(fieldKey)}
+                  onBlurField={() => setActiveFieldKey(null)}
+                  onUpdate={(patch) => handleUpdateField(field.id, patch)}
+                  onRemove={() => handleRemoveField(field.id)}
+                />
+              );
+            })}
           </div>
         </SortableContext>
       </DndContext>
@@ -244,16 +244,24 @@ export function OrderFieldsEditor({
   );
 }
 
-function SortableFieldCard({
+function SortableFieldRow({
   field,
+  fieldKey,
+  isSyncedActive,
   isExpanded,
   onToggleExpand,
+  onFocusField,
+  onBlurField,
   onUpdate,
   onRemove,
 }: {
   field: OrderField;
+  fieldKey: string;
+  isSyncedActive: boolean;
   isExpanded: boolean;
   onToggleExpand: () => void;
+  onFocusField: () => void;
+  onBlurField: () => void;
   onUpdate: (patch: Partial<OrderField>) => void;
   onRemove: () => void;
 }) {
@@ -273,109 +281,117 @@ function SortableFieldCard({
     <div
       ref={setNodeRef}
       style={style}
-      className="rounded-lg border border-zinc-800 bg-zinc-900"
+      data-field-key={fieldKey}
+      className={`relative rounded-[6px] border bg-[#181C24] ${
+        isSyncedActive ? "border-[#3B82F6]" : "border-white/[0.08]"
+      }`}
     >
-      {/* Header Row */}
-      <div className="flex items-center justify-between gap-2 px-2.5 py-2">
+      {isSyncedActive && (
+        <span
+          aria-hidden="true"
+          className="absolute top-1.5 bottom-1.5 left-0 w-[2px] rounded-full bg-[#3B82F6]"
+        />
+      )}
+
+      {/* Single-line 30px header */}
+      <div className="flex h-[30px] items-center justify-between gap-1.5 px-2">
         <div className="flex min-w-0 flex-1 items-center gap-1.5">
           <button
             type="button"
             {...attributes}
             {...listeners}
-            className="cursor-grab text-zinc-500 hover:text-zinc-200 active:cursor-grabbing"
+            className="cursor-grab text-[#6B7280] hover:text-[#F3F4F6] active:cursor-grabbing"
             aria-label="Drag field to reorder"
           >
-            <GripVertical className="h-3.5 w-3.5" />
+            <GripVertical strokeWidth={1.5} className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
             onClick={onToggleExpand}
             className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
           >
-            <span className="truncate text-xs font-semibold text-zinc-100">
+            {isExpanded ? (
+              <ChevronDown
+                strokeWidth={1.5}
+                className="h-3 w-3 shrink-0 text-[#6B7280]"
+              />
+            ) : (
+              <ChevronRight
+                strokeWidth={1.5}
+                className="h-3 w-3 shrink-0 text-[#6B7280]"
+              />
+            )}
+            <span className="truncate text-[12px] font-medium text-[#F3F4F6]">
               {field.label}
             </span>
             {field.required && (
-              <span className="text-[10px] font-bold text-orange-400">*</span>
+              <span className="font-mono text-[10px] text-[#60A5FA]">*</span>
             )}
           </button>
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
-          <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] uppercase text-zinc-400">
+          <span className="rounded-[4px] bg-[#0B0D10] px-1.5 py-0.5 font-mono text-[10px] text-[#9CA3AF]">
             {field.type}
           </span>
 
           {critical ? (
             <span
-              className="p-1 text-zinc-600"
-              title="Core order field (cannot delete)"
+              className="flex h-5 w-5 items-center justify-center text-[#6B7280]"
+              title="Core order field"
             >
-              <Lock className="h-3 w-3" />
+              <Lock strokeWidth={1.5} className="h-3 w-3" />
             </span>
           ) : (
             <button
               type="button"
               onClick={onRemove}
-              className="rounded p-1 text-zinc-500 hover:bg-zinc-800 hover:text-red-400"
+              className="flex h-5 w-5 items-center justify-center rounded-[4px] text-[#6B7280] hover:bg-[#EF4444]/15 hover:text-[#EF4444]"
               aria-label={`Remove ${field.label}`}
             >
-              <Trash2 className="h-3 w-3" />
+              <Trash2 strokeWidth={1.5} className="h-3 w-3" />
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={onToggleExpand}
-            className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white"
-            aria-label={isExpanded ? "Collapse field" : "Expand field"}
-          >
-            {isExpanded ? (
-              <ChevronUp className="h-3.5 w-3.5" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
-            )}
-          </button>
         </div>
       </div>
 
-      {/* Expanded Controls */}
+      {/* Inline expanded properties */}
       {isExpanded && (
-        <div className="space-y-3 border-t border-zinc-800 p-3 text-xs">
-          <div>
-            <label className="block text-[11px] font-semibold uppercase text-zinc-400">
-              Label
-              <input
-                type="text"
-                value={field.label}
-                onChange={(e) => onUpdate({ label: e.target.value })}
-                className="mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-white outline-none focus:border-orange-500"
-              />
-            </label>
-          </div>
+        <div className="space-y-2 border-t border-white/[0.08] p-2.5 text-[12px]">
+          <label className="block text-[11px] text-[#9CA3AF]">
+            Label
+            <input
+              type="text"
+              value={field.label}
+              onFocus={onFocusField}
+              onBlur={onBlurField}
+              onChange={(e) => onUpdate({ label: e.target.value })}
+              className="mt-1 h-[28px] w-full rounded-[6px] border border-white/[0.08] bg-[#12151B] px-2 text-[12px] text-[#F3F4F6] outline-none focus:border-[#3B82F6]"
+            />
+          </label>
 
-          <div>
-            <label className="block text-[11px] font-semibold uppercase text-zinc-400">
-              Placeholder
-              <input
-                type="text"
-                value={field.placeholder}
-                onChange={(e) => onUpdate({ placeholder: e.target.value })}
-                className="mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-white outline-none focus:border-orange-500"
-              />
-            </label>
-          </div>
+          <label className="block text-[11px] text-[#9CA3AF]">
+            Placeholder
+            <input
+              type="text"
+              value={field.placeholder}
+              onFocus={onFocusField}
+              onBlur={onBlurField}
+              onChange={(e) => onUpdate({ placeholder: e.target.value })}
+              className="mt-1 h-[28px] w-full rounded-[6px] border border-white/[0.08] bg-[#12151B] px-2 text-[12px] text-[#F3F4F6] outline-none focus:border-[#3B82F6]"
+            />
+          </label>
 
           <div className="grid grid-cols-2 gap-2">
-            <label className="block text-[11px] font-semibold uppercase text-zinc-400">
-              Field Type
+            <label className="block text-[11px] text-[#9CA3AF]">
+              Type
               <select
                 value={field.type}
                 disabled={field.systemRole === "phone"}
                 onChange={(e) =>
                   onUpdate({ type: e.target.value as OrderFieldType })
                 }
-                className="mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-xs text-white outline-none focus:border-orange-500 disabled:opacity-50"
+                className="mt-1 h-[28px] w-full rounded-[6px] border border-white/[0.08] bg-[#12151B] px-2 font-mono text-[11px] text-[#F3F4F6] outline-none focus:border-[#3B82F6] disabled:opacity-40"
               >
                 {FIELD_TYPES.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -386,23 +402,23 @@ function SortableFieldCard({
             </label>
 
             <div className="flex flex-col justify-end">
-              <label className="flex cursor-pointer items-center justify-between rounded border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-200">
+              <label className="flex h-[28px] cursor-pointer items-center justify-between rounded-[6px] border border-white/[0.08] bg-[#12151B] px-2 text-[11px] text-[#F3F4F6]">
                 <span>Required</span>
                 <input
                   type="checkbox"
                   checked={field.required}
                   disabled={critical}
                   onChange={(e) => onUpdate({ required: e.target.checked })}
-                  className="accent-orange-500"
+                  className="accent-[#3B82F6]"
                 />
               </label>
             </div>
           </div>
 
           {needsOptions && (
-            <div className="space-y-2 border-t border-zinc-800 pt-2.5">
+            <div className="space-y-1.5 border-t border-white/[0.08] pt-2">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase text-zinc-400">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#6B7280]">
                   Options ({options.length})
                 </span>
                 <button
@@ -412,43 +428,41 @@ function SortableFieldCard({
                       options: [...options, `Option ${options.length + 1}`],
                     })
                   }
-                  className="inline-flex items-center gap-1 rounded bg-zinc-800 px-2 py-0.5 text-[11px] text-zinc-200 hover:bg-zinc-700"
+                  className="inline-flex h-5 items-center gap-1 rounded-[4px] border border-white/[0.08] bg-[#12151B] px-1.5 font-mono text-[10px] text-[#9CA3AF] hover:text-[#F3F4F6]"
                 >
-                  <Plus className="h-3 w-3" /> Add
+                  <Plus strokeWidth={1.5} className="h-3 w-3" /> Add
                 </button>
               </div>
 
-              <div className="space-y-1.5">
-                {options.map((opt, idx) => (
-                  <div
-                    key={`${field.id}-opt-${idx}`}
-                    className="flex items-center gap-1.5"
+              {options.map((opt, idx) => (
+                <div
+                  key={`${field.id}-opt-${idx}`}
+                  className="flex items-center gap-1"
+                >
+                  <input
+                    type="text"
+                    value={opt}
+                    onChange={(e) => {
+                      const next = [...options];
+                      next[idx] = e.target.value;
+                      onUpdate({ options: next });
+                    }}
+                    className="h-[26px] flex-1 rounded-[6px] border border-white/[0.08] bg-[#12151B] px-2 text-[12px] text-[#F3F4F6] outline-none focus:border-[#3B82F6]"
+                  />
+                  <button
+                    type="button"
+                    disabled={options.length <= 1}
+                    onClick={() => {
+                      const next = options.filter((_, i) => i !== idx);
+                      onUpdate({ options: next });
+                    }}
+                    className="flex h-6 w-6 items-center justify-center rounded-[4px] text-[#6B7280] hover:bg-[#EF4444]/15 hover:text-[#EF4444] disabled:opacity-30"
+                    aria-label="Remove option"
                   >
-                    <input
-                      type="text"
-                      value={opt}
-                      onChange={(e) => {
-                        const next = [...options];
-                        next[idx] = e.target.value;
-                        onUpdate({ options: next });
-                      }}
-                      className="flex-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-xs text-white outline-none focus:border-orange-500"
-                    />
-                    <button
-                      type="button"
-                      disabled={options.length <= 1}
-                      onClick={() => {
-                        const next = options.filter((_, i) => i !== idx);
-                        onUpdate({ options: next });
-                      }}
-                      className="rounded p-1 text-zinc-500 hover:bg-zinc-800 hover:text-red-400 disabled:opacity-30"
-                      aria-label="Remove option"
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </button>
-                  </div>
-                ))}
-              </div>
+                    <Trash2 strokeWidth={1.5} className="h-3 w-3" />
+                  </button>
+                </div>
+              ))}
             </div>
           )}
         </div>

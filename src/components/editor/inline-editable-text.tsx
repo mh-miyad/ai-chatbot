@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil } from "lucide-react";
 import {
   type KeyboardEvent,
   type MouseEvent,
@@ -9,10 +10,13 @@ import {
 } from "react";
 
 interface InlineEditableTextProps {
+  fieldKey: string;
   value: string;
   onCommit: (nextValue: string) => void;
   isSectionSelected: boolean;
+  isFieldHighlighted?: boolean;
   onRequestSelect?: () => void;
+  onActiveFieldChange?: (fieldKey: string | null) => void;
   as?: "span" | "p" | "h1" | "h2" | "h3" | "h4" | "div";
   multiline?: boolean;
   placeholder?: string;
@@ -21,10 +25,13 @@ interface InlineEditableTextProps {
 }
 
 export function InlineEditableText({
+  fieldKey,
   value,
   onCommit,
   isSectionSelected,
+  isFieldHighlighted = false,
   onRequestSelect,
+  onActiveFieldChange,
   as = "span",
   multiline = false,
   placeholder = "Click to edit",
@@ -60,6 +67,7 @@ export function InlineEditableText({
 
   function commitAndClose() {
     setIsEditing(false);
+    onActiveFieldChange?.(null);
     const trimmed = draft.trim();
     if (trimmed.length === 0) {
       setDraft(value);
@@ -73,11 +81,13 @@ export function InlineEditableText({
   function cancelAndClose() {
     setDraft(value);
     setIsEditing(false);
+    onActiveFieldChange?.(null);
   }
 
   function startEditing(e: MouseEvent) {
     e.stopPropagation();
     onRequestSelect?.();
+    onActiveFieldChange?.(fieldKey);
     setDraft(value);
     setIsEditing(true);
   }
@@ -94,9 +104,11 @@ export function InlineEditableText({
   function handleInputKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Enter") {
       e.preventDefault();
+      e.stopPropagation();
       commitAndClose();
     } else if (e.key === "Escape") {
       e.preventDefault();
+      e.stopPropagation();
       cancelAndClose();
     }
   }
@@ -104,15 +116,17 @@ export function InlineEditableText({
   function handleTextareaKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === "Escape") {
       e.preventDefault();
+      e.stopPropagation();
       cancelAndClose();
     } else if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
       e.preventDefault();
+      e.stopPropagation();
       commitAndClose();
     }
   }
 
   if (isEditing) {
-    const sharedEditClass = `${className} w-full rounded bg-transparent px-1 -mx-1 outline-none ring-2 ring-orange-500`;
+    const activeEditClass = `${className} w-full rounded-[4px] bg-[#3B82F6]/[0.08] px-1 -mx-1 outline-none ring-1 ring-[#3B82F6]`;
 
     if (multiline) {
       return (
@@ -131,7 +145,7 @@ export function InlineEditableText({
           }}
           onBlur={commitAndClose}
           onKeyDown={handleTextareaKeyDown}
-          className={`${sharedEditClass} resize-none overflow-hidden`}
+          className={`${activeEditClass} resize-none overflow-hidden`}
         />
       );
     }
@@ -148,14 +162,18 @@ export function InlineEditableText({
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commitAndClose}
         onKeyDown={handleInputKeyDown}
-        className={sharedEditClass}
+        className={activeEditClass}
       />
     );
   }
 
   const Tag = as;
   const displayValue = value || placeholder;
-  const interactiveClass = `${className} cursor-text rounded-sm transition-shadow hover:outline hover:outline-1 hover:outline-dashed hover:outline-orange-500/80`;
+  const stateClass = isFieldHighlighted
+    ? "bg-[#3B82F6]/[0.08] outline outline-1 outline-[#3B82F6]"
+    : isSectionSelected
+      ? "hover:outline hover:outline-1 hover:outline-dotted hover:outline-[#3B82F6]/60 hover:bg-[#3B82F6]/[0.04]"
+      : "hover:outline hover:outline-1 hover:outline-dotted hover:outline-[#60A5FA]/50";
   const titleHint = isSectionSelected
     ? "Click to edit inline"
     : "Double-click to edit inline";
@@ -165,9 +183,17 @@ export function InlineEditableText({
       onClick={handleClick}
       onDoubleClick={handleDoubleClick}
       title={titleHint}
-      className={interactiveClass}
+      className={`${className} group/editable relative cursor-text rounded-[4px] transition-colors ${stateClass}`}
     >
       {displayValue}
+      {isSectionSelected && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none ml-1.5 inline-flex items-center align-middle text-[#3B82F6] opacity-0 transition-opacity group-hover/editable:opacity-100"
+        >
+          <Pencil strokeWidth={1.5} className="h-3 w-3" />
+        </span>
+      )}
     </Tag>
   );
 }

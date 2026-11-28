@@ -190,6 +190,7 @@ export function OrderFormSection({
       <div className="rounded-xl border border-zinc-200 bg-white p-6 md:p-8">
         {editor ? (
           editor.context.renderEditable({
+            fieldKey: "heading",
             value: props.heading,
             onCommit: (heading) => editor.onChange({ heading }),
             as: "h2",
@@ -203,6 +204,7 @@ export function OrderFormSection({
 
         {editor ? (
           editor.context.renderEditable({
+            fieldKey: "subtext",
             value: props.subtext,
             onCommit: (subtext) => editor.onChange({ subtext }),
             as: "p",
@@ -487,6 +489,7 @@ export function OrderFormSection({
                 {editor ? (
                   <div className="mt-5 flex w-full items-center justify-center gap-1 rounded-lg bg-[var(--brand-primary)] py-3 text-sm font-bold text-white">
                     {editor.context.renderEditable({
+                      fieldKey: "submitLabel",
                       value: props.submitLabel,
                       onCommit: (submitLabel) =>
                         editor.onChange({ submitLabel }),
@@ -534,6 +537,7 @@ function DynamicFieldControl({
       <div className="flex items-center gap-1 text-sm font-semibold text-zinc-800">
         {editor ? (
           editor.context.renderEditable({
+            fieldKey: `fields.${field.id}`,
             value: field.label,
             onCommit: (label) => editor.onChangeFieldLabel(field.id, label),
             as: "span",

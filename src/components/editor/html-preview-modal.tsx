@@ -48,80 +48,80 @@ export function HtmlPreviewModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0D10]/85 p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Standalone HTML Preview"
     >
-      <div className="flex h-[88vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-100 shadow-2xl">
-        {/* Top Modal Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <span className="text-sm font-bold text-white">
-              Standalone Single-HTML Export
+      <div className="flex h-[88vh] w-full max-w-6xl flex-col overflow-hidden rounded-[8px] border border-white/[0.16] bg-[#12151B] text-[#F3F4F6]">
+        {/* Compact Modal Header */}
+        <div className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-white/[0.08] px-3">
+          <div className="flex items-center gap-2.5">
+            <span className="text-[13px] font-semibold text-[#F3F4F6]">
+              Single-HTML Build
             </span>
-            <span className="rounded bg-zinc-900 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-400">
-              {kbSize} KB &bull; Zero Frameworks
+            <span className="rounded-[4px] border border-[#22C55E]/25 bg-[#22C55E]/10 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-[#22C55E]">
+              {kbSize} KB
             </span>
-            <span className="hidden text-xs text-zinc-500 sm:inline">
+            <span className="hidden font-mono text-[11px] text-[#6B7280] sm:inline">
               {subdomain}-landing.html
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            {/* Preview / Code Tabs */}
-            <div className="flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5 text-xs">
+          <div className="flex items-center gap-1.5">
+            {/* Preview / Source Tabs */}
+            <div className="flex h-7 items-center rounded-[6px] border border-white/[0.08] bg-[#0B0D10] p-0.5 text-[11px]">
               <button
                 type="button"
                 onClick={() => setMode("preview")}
-                className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 font-semibold ${
+                className={`inline-flex h-6 items-center gap-1.5 rounded-[4px] px-2 font-medium ${
                   mode === "preview"
-                    ? "bg-zinc-800 text-white"
-                    : "text-zinc-400 hover:text-zinc-200"
+                    ? "bg-[#181C24] text-[#F3F4F6]"
+                    : "text-[#6B7280] hover:text-[#9CA3AF]"
                 }`}
               >
-                <Eye className="h-3.5 w-3.5" />
+                <Eye strokeWidth={1.5} className="h-3.5 w-3.5" />
                 Preview
               </button>
               <button
                 type="button"
                 onClick={() => setMode("code")}
-                className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 font-semibold ${
+                className={`inline-flex h-6 items-center gap-1.5 rounded-[4px] px-2 font-medium ${
                   mode === "code"
-                    ? "bg-zinc-800 text-white"
-                    : "text-zinc-400 hover:text-zinc-200"
+                    ? "bg-[#181C24] text-[#F3F4F6]"
+                    : "text-[#6B7280] hover:text-[#9CA3AF]"
                 }`}
               >
-                <Code2 className="h-3.5 w-3.5" />
-                HTML Source
+                <Code2 strokeWidth={1.5} className="h-3.5 w-3.5" />
+                Source
               </button>
             </div>
 
             {mode === "preview" && (
-              <div className="flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5">
+              <div className="flex h-7 items-center rounded-[6px] border border-white/[0.08] bg-[#0B0D10] p-0.5">
                 <button
                   type="button"
                   onClick={() => setFrameWidth("desktop")}
-                  className={`rounded p-1.5 ${
+                  className={`flex h-6 w-6 items-center justify-center rounded-[4px] ${
                     frameWidth === "desktop"
-                      ? "bg-zinc-800 text-white"
-                      : "text-zinc-400"
+                      ? "bg-[#181C24] text-[#F3F4F6]"
+                      : "text-[#6B7280] hover:text-[#9CA3AF]"
                   }`}
                   aria-label="Desktop preview"
                 >
-                  <Monitor className="h-3.5 w-3.5" />
+                  <Monitor strokeWidth={1.5} className="h-3.5 w-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setFrameWidth("mobile")}
-                  className={`rounded p-1.5 ${
+                  className={`flex h-6 w-6 items-center justify-center rounded-[4px] ${
                     frameWidth === "mobile"
-                      ? "bg-zinc-800 text-white"
-                      : "text-zinc-400"
+                      ? "bg-[#181C24] text-[#F3F4F6]"
+                      : "text-[#6B7280] hover:text-[#9CA3AF]"
                   }`}
                   aria-label="Mobile preview"
                 >
-                  <Smartphone className="h-3.5 w-3.5" />
+                  <Smartphone strokeWidth={1.5} className="h-3.5 w-3.5" />
                 </button>
               </div>
             )}
@@ -129,16 +129,19 @@ export function HtmlPreviewModal({
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-800"
+              className="inline-flex h-7 items-center gap-1.5 rounded-[6px] border border-white/[0.08] bg-[#181C24] px-2.5 text-[12px] font-medium text-[#F3F4F6] hover:border-white/[0.16]"
             >
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  <Check
+                    strokeWidth={1.5}
+                    className="h-3.5 w-3.5 text-[#22C55E]"
+                  />
                   Copied
                 </>
               ) : (
                 <>
-                  <Copy className="h-3.5 w-3.5" />
+                  <Copy strokeWidth={1.5} className="h-3.5 w-3.5" />
                   Copy
                 </>
               )}
@@ -147,28 +150,28 @@ export function HtmlPreviewModal({
             <button
               type="button"
               onClick={onDownload}
-              className="inline-flex items-center gap-1.5 rounded-md bg-orange-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-orange-500"
+              className="inline-flex h-7 items-center gap-1.5 rounded-[6px] bg-[#3B82F6] px-2.5 text-[12px] font-medium text-white hover:bg-[#2563EB]"
             >
-              <Download className="h-3.5 w-3.5" />
-              Download .html
+              <Download strokeWidth={1.5} className="h-3.5 w-3.5" />
+              Download
             </button>
 
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white"
+              className="flex h-7 w-7 items-center justify-center rounded-[6px] text-[#9CA3AF] hover:bg-[#181C24] hover:text-[#F3F4F6]"
               aria-label="Close preview modal"
             >
-              <X className="h-4 w-4" />
+              <X strokeWidth={1.5} className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-auto bg-zinc-900 p-4">
+        <div className="studio-dot-grid studio-scroll flex-1 overflow-auto p-4">
           {mode === "preview" ? (
             <div
-              className={`mx-auto h-full overflow-hidden rounded-lg border border-zinc-700 bg-white transition-all duration-200 ${
+              className={`mx-auto h-full overflow-hidden rounded-[6px] border border-white/[0.16] bg-white transition-all duration-150 ${
                 frameWidth === "mobile" ? "w-[390px]" : "w-full"
               }`}
             >
@@ -180,7 +183,7 @@ export function HtmlPreviewModal({
               />
             </div>
           ) : (
-            <pre className="h-full overflow-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-300">
+            <pre className="studio-scroll h-full overflow-auto rounded-[6px] border border-white/[0.08] bg-[#12151B] p-4 font-mono text-[11px] leading-relaxed text-[#9CA3AF]">
               {html}
             </pre>
           )}

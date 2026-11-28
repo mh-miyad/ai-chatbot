@@ -9,6 +9,7 @@ export type HeroProps = Extract<
 export interface HeroEditorBridge {
   context: SectionEditorContext;
   onChange: (patch: Partial<HeroProps>) => void;
+  onFocusPricingField?: (fieldKey: string) => void;
 }
 
 interface HeroSectionProps {
@@ -36,6 +37,7 @@ export function HeroSection({
         <span className="inline-block rounded-md bg-zinc-900 px-3 py-1 text-xs font-semibold text-white">
           {editor
             ? editor.context.renderEditable({
+                fieldKey: "badge",
                 value: props.badge,
                 onCommit: (badge) => editor.onChange({ badge }),
                 as: "span",
@@ -47,6 +49,7 @@ export function HeroSection({
 
         {editor ? (
           editor.context.renderEditable({
+            fieldKey: "headline",
             value: props.headline,
             onCommit: (headline) => editor.onChange({ headline }),
             as: "h1",
@@ -64,6 +67,7 @@ export function HeroSection({
 
         {editor ? (
           editor.context.renderEditable({
+            fieldKey: "subheadline",
             value: props.subheadline,
             onCommit: (subheadline) => editor.onChange({ subheadline }),
             as: "p",
@@ -79,9 +83,27 @@ export function HeroSection({
         )}
 
         <div className="mt-6 flex flex-wrap items-baseline gap-3">
-          <span className="text-3xl font-extrabold text-[var(--brand-primary)]">
-            ৳{offerPrice}
-          </span>
+          {editor?.onFocusPricingField ? (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                editor.onFocusPricingField?.("offerPrice");
+              }}
+              title="Click to edit Offer Price in Pricing Inspector"
+              className={`rounded-[4px] px-1 -mx-1 text-3xl font-extrabold text-[var(--brand-primary)] transition-colors ${
+                editor.context.activeFieldKey === "offerPrice"
+                  ? "bg-[#3B82F6]/10 outline outline-1 outline-[#3B82F6]"
+                  : "hover:outline hover:outline-1 hover:outline-dotted hover:outline-[#3B82F6]/60"
+              }`}
+            >
+              ৳{offerPrice}
+            </button>
+          ) : (
+            <span className="text-3xl font-extrabold text-[var(--brand-primary)]">
+              ৳{offerPrice}
+            </span>
+          )}
           {regularPrice > offerPrice && (
             <span className="text-lg text-zinc-400 line-through">
               ৳{regularPrice}
@@ -102,6 +124,7 @@ export function HeroSection({
         {editor ? (
           <div className="mt-6 inline-block rounded-lg bg-[var(--brand-primary)] px-7 py-3.5 text-base font-bold text-white">
             {editor.context.renderEditable({
+              fieldKey: "ctaText",
               value: props.ctaText,
               onCommit: (ctaText) => editor.onChange({ ctaText }),
               as: "span",

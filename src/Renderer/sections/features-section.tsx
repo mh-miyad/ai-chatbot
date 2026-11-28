@@ -26,6 +26,7 @@ export function FeaturesSection({ props, editor }: FeaturesSectionProps) {
       <div className="mx-auto max-w-5xl px-4">
         {editor ? (
           editor.context.renderEditable({
+            fieldKey: "heading",
             value: props.heading,
             onCommit: editor.onChangeHeading,
             as: "h2",
@@ -52,6 +53,7 @@ export function FeaturesSection({ props, editor }: FeaturesSectionProps) {
 
               {editor ? (
                 editor.context.renderEditable({
+                  fieldKey: `items.${idx}.title`,
                   value: item.title,
                   onCommit: (title) => editor.onChangeItem(idx, { title }),
                   as: "h3",
@@ -67,6 +69,7 @@ export function FeaturesSection({ props, editor }: FeaturesSectionProps) {
 
               {editor ? (
                 editor.context.renderEditable({
+                  fieldKey: `items.${idx}.description`,
                   value: item.description,
                   onCommit: (description) =>
                     editor.onChangeItem(idx, { description }),

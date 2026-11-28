@@ -141,5 +141,203 @@
         }
       }
     ]
+  },
+  "ass": {
+    "subdomain": "ass",
+    "shopName": "we",
+    "businessType": "fashion",
+    "seo": {
+      "title": "প্রিমিয়াম কালেকশন | we",
+      "description": "we-এর এক্সক্লুসিভ ফ্যাশন কালেকশন ক্যাশ অন ডেলিভারিতে অর্ডার করুন।"
+    },
+    "theme": {
+      "primaryColor": "#881337",
+      "surfaceColor": "#fafaf9"
+    },
+    "product": {
+      "id": "prod_ass_main",
+      "name": "প্রিমিয়াম কটন কালেকশন",
+      "unitLabel": "১ সেট (ফ্রি সাইজ)",
+      "regularPrice": 2200,
+      "offerPrice": 1650,
+      "deliveryInsideDhaka": 70,
+      "deliveryOutsideDhaka": 120
+    },
+    "packages": [
+      {
+        "id": "pkg_1set",
+        "label": "১ পিস সেট",
+        "regularPrice": 2200,
+        "offerPrice": 1650,
+        "badge": "জনপ্রিয়"
+      },
+      {
+        "id": "pkg_2set",
+        "label": "২ পিস কম্বো সেট",
+        "regularPrice": 4400,
+        "offerPrice": 3100,
+        "badge": "সাশ্রয়ী"
+      }
+    ],
+    "deliveryZones": [
+      {
+        "id": "zone_inside_dhaka",
+        "label": "ঢাকার ভেতরে",
+        "charge": 70
+      },
+      {
+        "id": "zone_sub_dhaka",
+        "label": "সাব-ঢাকা",
+        "charge": 100
+      },
+      {
+        "id": "zone_outside_dhaka",
+        "label": "ঢাকার বাইরে",
+        "charge": 120
+      }
+    ],
+    "payment": {
+      "codEnabled": true,
+      "onlinePaymentEnabled": true,
+      "onlinePaymentLabel": "bKash / Nagad",
+      "onlinePaymentNumber": "01700-000000",
+      "onlinePaymentInstructions": "অগ্রিম পেমেন্ট করতে চাইলে Send Money করে নিচে Transaction ID দিন।",
+      "requireTransactionId": true
+    },
+    "sections": [
+      {
+        "id": "sec_hero_1",
+        "type": "hero",
+        "props": {
+          "badge": "লিমিটেড স্টক কালেকশন",
+          "headline": "we-এর এক্সক্লুসিভ ১০০% পিওর কটন কালেকশন",
+          "subheadline": "রং ওঠার কোনো ভয় নেই। ডেলিভারি ম্যানের সামনে কাপড় চেক করে নেওয়ার সুযোগ থাকছে।",
+          "ctaText": "অর্ডার করতে ক্লিক করুন",
+          "imageUrl": "https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=900&q=80"
+        }
+      },
+      {
+        "id": "sec_feat_1",
+        "type": "features",
+        "props": {
+          "heading": "কাপড়ের কোয়ালিটি ডিটেইলস",
+          "items": [
+            {
+              "id": "feat_1",
+              "title": "১০০% কালার গ্যারান্টি",
+              "description": "ধোয়ার পর রং উঠলে বা কাপড় সংকুচিত হলে সহজ এক্সচেঞ্জ সুবিধা।"
+            },
+            {
+              "id": "feat_2",
+              "title": "আরামদায়ক ও প্রিমিয়াম ফিনিশিং",
+              "description": "গরম ও উৎসব—উভয় সময়ের জন্য মানানসই নিখুঁত সেলাই ও ফেব্রিক।"
+            },
+            {
+              "id": "feat_3",
+              "title": "চেক করে নেওয়ার সুবিধা",
+              "description": "ছবির সাথে মিল না থাকলে ডেলিভারি ম্যানের কাছেই রিটার্ন করতে পারবেন।"
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec_reviews_1",
+        "type": "reviews",
+        "props": {
+          "heading": "সম্মানিত ক্রেতাদের রিভিউ",
+          "subheading": "যারা ইতিমধ্যে আমাদের কালেকশন নিয়েছেন",
+          "reviews": [
+            {
+              "id": "rev_1",
+              "author": "ফারহানা আক্তার",
+              "location": "উত্তরা, ঢাকা",
+              "rating": 5,
+              "comment": "কাপড়ের মান ছবির চেয়েও সুন্দর। গরমে পরতে খুবই আরামদায়ক।",
+              "verified": true
+            },
+            {
+              "id": "rev_2",
+              "author": "সাদিয়া করিম",
+              "location": "খুলনা",
+              "rating": 5,
+              "comment": "ঠিক সময়ে ডেলিভারি পেয়েছি এবং কালার একদম পারফেক্ট ছিল।",
+              "verified": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec_order_1",
+        "type": "order_form",
+        "props": {
+          "heading": "ক্যাশ অন ডেলিভারিতে অর্ডার করুন",
+          "subtext": "স্টক সীমিত, দ্রুত আপনার সাইজ ও অর্ডার বুক করুন।",
+          "submitLabel": "অর্ডার সম্পন্ন করুন",
+          "allowOnlinePayment": true,
+          "fields": [
+            {
+              "id": "fld_name",
+              "name": "customerName",
+              "label": "আপনার নাম",
+              "placeholder": "যেমন: মাহামুদুল হাসান",
+              "type": "text",
+              "required": true,
+              "systemRole": "name"
+            },
+            {
+              "id": "fld_phone",
+              "name": "phone",
+              "label": "মোবাইল নম্বর",
+              "placeholder": "017XXXXXXXX",
+              "type": "tel",
+              "required": true,
+              "systemRole": "phone"
+            },
+            {
+              "id": "fld_address",
+              "name": "address",
+              "label": "সম্পূর্ণ ঠিকানা",
+              "placeholder": "বাসা/রোড নং, এলাকা, থানা, জেলা",
+              "type": "textarea",
+              "required": true,
+              "systemRole": "address"
+            },
+            {
+              "id": "fld_size",
+              "name": "size",
+              "label": "সাইজ নির্বাচন করুন",
+              "placeholder": "সাইজ বেছে নিন",
+              "type": "radio",
+              "required": true,
+              "options": [
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "systemRole": "custom"
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec_contact_1",
+        "type": "contact_delivery",
+        "props": {
+          "heading": "যোগাযোগ ও ডেলিভারি তথ্য",
+          "phone": "01711-000000",
+          "whatsappNumber": "01711-000000",
+          "facebookUrl": "https://facebook.com/ass",
+          "businessHours": "সকাল ১০টা থেকে রাত ১১টা",
+          "deliveryTimeline": [
+            "ঢাকা সিটিতে ২৪ ঘণ্টার মধ্যে দ্রুত ডেলিভারি",
+            "সারা দেশে ২ থেকে ৩ দিনের মধ্যে হোম ডেলিভারি",
+            "সাইজ না মিললে সহজ এক্সচেঞ্জ সুবিধা"
+          ],
+          "returnPolicyTitle": "রিটার্ন ও এক্সচেঞ্জ পলিসি",
+          "returnPolicy": "ডেলিভারি ম্যানের সামনে পণ্য যাচাই করে নিতে পারবেন। সাইজ বা কালারে সমস্যা থাকলে ৩ দিনের মধ্যে এক্সচেঞ্জ করা যাবে।"
+        }
+      }
+    ]
   }
 }

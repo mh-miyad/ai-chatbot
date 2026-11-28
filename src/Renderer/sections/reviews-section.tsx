@@ -35,7 +35,10 @@ export function ReviewsSection({ props, editor }: ReviewsSectionProps) {
       <div className="mx-auto max-w-5xl px-4">
         <div className="mx-auto max-w-2xl text-center">
           <div className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 py-1 text-xs font-semibold text-zinc-800">
-            <Star className="h-3.5 w-3.5 fill-[var(--brand-primary)] text-[var(--brand-primary)]" />
+            <Star
+              strokeWidth={1.5}
+              className="h-3.5 w-3.5 fill-[var(--brand-primary)] text-[var(--brand-primary)]"
+            />
             <span>
               {avgRating} / 5.0 ({props.reviews.length} রিভিউ)
             </span>
@@ -43,6 +46,7 @@ export function ReviewsSection({ props, editor }: ReviewsSectionProps) {
 
           {editor ? (
             editor.context.renderEditable({
+              fieldKey: "heading",
               value: props.heading,
               onCommit: editor.onChangeHeading,
               as: "h2",
@@ -59,6 +63,7 @@ export function ReviewsSection({ props, editor }: ReviewsSectionProps) {
 
           {editor ? (
             editor.context.renderEditable({
+              fieldKey: "subheading",
               value: props.subheading,
               onCommit: editor.onChangeSubheading,
               as: "p",
@@ -87,6 +92,7 @@ export function ReviewsSection({ props, editor }: ReviewsSectionProps) {
                     {STAR_SLOTS.map((slot) => (
                       <Star
                         key={slot}
+                        strokeWidth={1.5}
                         className={`h-4 w-4 ${
                           slot <= review.rating
                             ? "fill-[var(--brand-primary)] text-[var(--brand-primary)]"
@@ -97,7 +103,7 @@ export function ReviewsSection({ props, editor }: ReviewsSectionProps) {
                   </div>
                   {review.verified && (
                     <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
-                      <BadgeCheck className="h-3.5 w-3.5" />
+                      <BadgeCheck strokeWidth={1.5} className="h-3.5 w-3.5" />
                       ভেরিফায়েড
                     </span>
                   )}
@@ -105,6 +111,7 @@ export function ReviewsSection({ props, editor }: ReviewsSectionProps) {
 
                 {editor ? (
                   editor.context.renderEditable({
+                    fieldKey: `reviews.${idx}.comment`,
                     value: review.comment,
                     onCommit: (comment) =>
                       editor.onChangeReview(idx, { comment }),
@@ -125,6 +132,7 @@ export function ReviewsSection({ props, editor }: ReviewsSectionProps) {
               <div className="mt-4 border-t border-zinc-100 pt-3">
                 {editor ? (
                   editor.context.renderEditable({
+                    fieldKey: `reviews.${idx}.author`,
                     value: review.author,
                     onCommit: (author) =>
                       editor.onChangeReview(idx, { author }),
@@ -140,9 +148,10 @@ export function ReviewsSection({ props, editor }: ReviewsSectionProps) {
                 )}
 
                 <div className="mt-0.5 flex items-center gap-1 text-xs text-zinc-500">
-                  <MapPin className="h-3 w-3 shrink-0" />
+                  <MapPin strokeWidth={1.5} className="h-3 w-3 shrink-0" />
                   {editor ? (
                     editor.context.renderEditable({
+                      fieldKey: `reviews.${idx}.location`,
                       value: review.location,
                       onCommit: (location) =>
                         editor.onChangeReview(idx, { location }),

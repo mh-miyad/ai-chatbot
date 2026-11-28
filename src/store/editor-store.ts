@@ -9,6 +9,7 @@ import {
 } from "@/lib/site-schema";
 
 export type SectionType = PageSection["type"];
+export type InspectorTab = "element" | "pricing" | "theme";
 
 function shortId(prefix: string): string {
   return `${prefix}_${crypto.randomUUID().slice(0, 6)}`;
@@ -166,6 +167,8 @@ function cloneSectionWithFreshIds(section: PageSection): PageSection {
 interface EditorState {
   site: SiteConfig | null;
   selectedSectionId: string | null;
+  activeFieldKey: string | null;
+  inspectorTab: InspectorTab;
   viewport: "desktop" | "mobile";
   isDirty: boolean;
 }
@@ -173,6 +176,9 @@ interface EditorState {
 interface EditorActions {
   initSite: (site: SiteConfig) => void;
   selectSection: (id: string | null) => void;
+  selectAdjacentSection: (direction: "prev" | "next") => void;
+  setActiveFieldKey: (key: string | null) => void;
+  setInspectorTab: (tab: InspectorTab) => void;
   setViewport: (viewport: "desktop" | "mobile") => void;
   markClean: () => void;
   updateShopMeta: (updater: (site: SiteConfig) => void) => void;
@@ -194,6 +200,8 @@ export const useEditorStore = create<EditorStore>()(
     immer((set) => ({
       site: null,
       selectedSectionId: null,
+      activeFieldKey: null,
+      inspectorTab: "element",
       viewport: "desktop",
       isDirty: false,
 
@@ -201,12 +209,53 @@ export const useEditorStore = create<EditorStore>()(
         set((state) => {
           state.site = site;
           state.selectedSectionId = site.sections[0]?.id ?? null;
+          state.activeFieldKey = null;
+          state.inspectorTab = "element";
           state.isDirty = false;
         }),
 
       selectSection: (id) =>
         set((state) => {
+          if (state.selectedSectionId !== id) {
+            state.activeFieldKey = null;
+          }
           state.selectedSectionId = id;
+          if (id !== null && state.inspectorTab !== "element") {
+            state.inspectorTab = "element";
+          }
+        }),
+
+      selectAdjacentSection: (direction) =>
+        set((state) => {
+          if (!state.site || state.site.sections.length === 0) return;
+          const sections = state.site.sections;
+          const currentIdx = sections.findIndex(
+            (s) => s.id === state.selectedSectionId,
+          );
+          if (currentIdx === -1) {
+            state.selectedSectionId =
+              direction === "next"
+                ? sections[0].id
+                : sections[sections.length - 1].id;
+          } else {
+            const nextIdx =
+              direction === "next"
+                ? Math.min(sections.length - 1, currentIdx + 1)
+                : Math.max(0, currentIdx - 1);
+            state.selectedSectionId = sections[nextIdx].id;
+          }
+          state.activeFieldKey = null;
+          state.inspectorTab = "element";
+        }),
+
+      setActiveFieldKey: (key) =>
+        set((state) => {
+          state.activeFieldKey = key;
+        }),
+
+      setInspectorTab: (tab) =>
+        set((state) => {
+          state.inspectorTab = tab;
         }),
 
       setViewport: (viewport) =>
@@ -241,17 +290,26 @@ export const useEditorStore = create<EditorStore>()(
           const next = createDefaultSection(type);
           state.site.sections.push(next);
           state.selectedSectionId = next.id;
+          state.activeFieldKey = null;
+          state.inspectorTab = "element";
           state.isDirty = true;
         }),
 
       removeSection: (sectionId) =>
         set((state) => {
           if (!state.site) return;
+          const idx = state.site.sections.findIndex((s) => s.id === sectionId);
           state.site.sections = state.site.sections.filter(
             (s) => s.id !== sectionId,
           );
           if (state.selectedSectionId === sectionId) {
-            state.selectedSectionId = state.site.sections[0]?.id ?? null;
+            const fallback =
+              state.site.sections[idx] ??
+              state.site.sections[idx - 1] ??
+              state.site.sections[0] ??
+              null;
+            state.selectedSectionId = fallback?.id ?? null;
+            state.activeFieldKey = null;
           }
           state.isDirty = true;
         }),
@@ -264,6 +322,7 @@ export const useEditorStore = create<EditorStore>()(
           const cloned = cloneSectionWithFreshIds(state.site.sections[idx]);
           state.site.sections.splice(idx + 1, 0, cloned);
           state.selectedSectionId = cloned.id;
+          state.activeFieldKey = null;
           state.isDirty = true;
         }),
 
@@ -297,6 +356,7 @@ export const useEditorStore = create<EditorStore>()(
         }),
     })),
     {
+      // Only site document participates in Undo/Redo; activeFieldKey/selection/tab stay out of history
       partialize: (state) => ({ site: state.site }),
       limit: 50,
     },
