@@ -9,8 +9,8 @@ export default function SiteNotFound() {
         </p>
         <h1 className="mt-3 text-2xl font-bold">এই শপটি এখনো চালু হয়নি</h1>
         <p className="mt-2 text-sm text-zinc-400">
-          আপনি চাইলে এখনই এই সাবডোমেইনটি নিয়ে আপনার নিজের ল্যান্ডিং পেজ তৈরি
-          করতে পারেন।
+          আপনি চাইলে এখনই এই সাবডোমেইনটি নিয়ে আপনার নিজের ল্যান্ডিং পেজ তৈরি করতে
+          পারেন।
         </p>
         <a
           href={`http://${rootDomain}`}

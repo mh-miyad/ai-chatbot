@@ -1,7 +1,7 @@
-import { SectionRenderer } from "@/Renderer/section-renderer";
-import { getSiteByDomain } from "@/lib/site-service";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { getSiteByDomain } from "@/lib/site-service";
+import { SectionRenderer } from "@/Renderer/section-renderer";
 
 interface TenantPageProps {
   params: Promise<{ domain: string }>;

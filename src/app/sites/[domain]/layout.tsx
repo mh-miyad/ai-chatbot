@@ -1,8 +1,8 @@
-import { getSiteByDomain } from "@/lib/site-service";
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
-import { Suspense, type CSSProperties, type ReactNode } from "react";
+import { type CSSProperties, type ReactNode, Suspense } from "react";
+import { getSiteByDomain } from "@/lib/site-service";
 
 interface SiteLayoutProps {
   children: ReactNode;

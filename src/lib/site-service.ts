@@ -1,10 +1,15 @@
-import { cacheLife, cacheTag } from "next/cache";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { SiteConfigSchema, type SiteConfig } from "./site-schema";
+import { cacheLife, cacheTag } from "next/cache";
+import {
+  cloneDefaultOrderFields,
+  type SiteConfig,
+  type SiteConfigInput,
+  SiteConfigSchema,
+} from "./site-schema";
 
 const MOCK_SITES: Record<string, SiteConfig> = {
-  mango: {
+  mango: SiteConfigSchema.parse({
     subdomain: "mango",
     shopName: "রাজশাহী আমঘর",
     businessType: "food",
@@ -13,7 +18,7 @@ const MOCK_SITES: Record<string, SiteConfig> = {
       description: "সরাসরি বাগান থেকে গাছপাকা আম্রপালি আম হোম ডেলিভারি।",
     },
     theme: {
-      primaryColor: "#c2410c", // Solid matte burnt orange
+      primaryColor: "#c2410c",
       surfaceColor: "#fafaf9",
     },
     product: {
@@ -25,6 +30,33 @@ const MOCK_SITES: Record<string, SiteConfig> = {
       deliveryInsideDhaka: 80,
       deliveryOutsideDhaka: 130,
     },
+    packages: [
+      {
+        id: "pkg_3kg",
+        label: "৩ কেজি ক্যারেট",
+        regularPrice: 800,
+        offerPrice: 650,
+      },
+      {
+        id: "pkg_5kg",
+        label: "৫ কেজি ক্যারেট",
+        regularPrice: 1250,
+        offerPrice: 990,
+        badge: "জনপ্রিয়",
+      },
+      {
+        id: "pkg_10kg",
+        label: "১০ কেজি ক্যারেট",
+        regularPrice: 2400,
+        offerPrice: 1850,
+        badge: "বেস্ট ভ্যালু",
+      },
+    ],
+    deliveryZones: [
+      { id: "zone_inside_dhaka", label: "ঢাকার ভেতরে", charge: 80 },
+      { id: "zone_sub_dhaka", label: "সাব-ঢাকা", charge: 100 },
+      { id: "zone_outside_dhaka", label: "ঢাকার বাইরে", charge: 130 },
+    ],
     sections: [
       {
         id: "sec_hero_1",
@@ -46,16 +78,19 @@ const MOCK_SITES: Record<string, SiteConfig> = {
           heading: "কেন আমাদের আম সবার থেকে আলাদা?",
           items: [
             {
+              id: "feat_1",
               title: "বাগান থেকে সরাসরি কুরিয়ার",
               description:
                 "আড়তের কোনো পুরনো আম নয়—অর্ডার কনফার্ম হলেই গাছ থেকে পেড়ে প্যাকিং করা হয়।",
             },
             {
+              id: "feat_2",
               title: "সম্পূর্ণ ক্যাশ অন ডেলিভারি",
               description:
                 "এক টাকাও অগ্রিম লাগবে না। প্রোডাক্ট হাতে পেয়ে নিশ্চিত হয়ে পেমেন্ট করবেন।",
             },
             {
+              id: "feat_3",
               title: "নষ্ট আমে ইনস্ট্যান্ট রিপ্লেসমেন্ট",
               description:
                 "পরিবহনে কোনো আম নষ্ট হলে ছবি দিলেই পরবর্তী চালানে ফ্রি রিপ্লেসমেন্ট পাবেন।",
@@ -71,12 +106,13 @@ const MOCK_SITES: Record<string, SiteConfig> = {
           subtext: "সারা বাংলাদেশে ৪৮ থেকে ৭২ ঘণ্টার মধ্যে হোম ডেলিভারি।",
           submitLabel: "অর্ডার কনফার্ম করুন",
           allowOnlinePayment: false,
+          fields: cloneDefaultOrderFields(),
         },
       },
     ],
-  },
+  }),
 
-  fashion: {
+  fashion: SiteConfigSchema.parse({
     subdomain: "fashion",
     shopName: "মিরর ফ্যাশন হাউস",
     businessType: "fashion",
@@ -85,7 +121,7 @@ const MOCK_SITES: Record<string, SiteConfig> = {
       description: "অরিজিনাল সুতি কাপড় ও এক্সক্লুসিভ এমব্রয়ডারি থ্রি-পিস।",
     },
     theme: {
-      primaryColor: "#881337", // Solid matte wine/maroon
+      primaryColor: "#881337",
       surfaceColor: "#fafaf9",
     },
     product: {
@@ -118,16 +154,18 @@ const MOCK_SITES: Record<string, SiteConfig> = {
           heading: "কাপড়ের কোয়ালিটি ডিটেইলস",
           items: [
             {
+              id: "feat_1",
               title: "১০০% কালার গ্যারান্টি",
-              description:
-                "ধোয়ার পর রং উঠলে বা কাপড় সংকুচিত হলে সম্পূর্ণ টাকা ফেরত।",
+              description: "ধোয়ার পর রং উঠলে বা কাপড় সংকুচিত হলে সম্পূর্ণ টাকা ফেরত।",
             },
             {
+              id: "feat_2",
               title: "বড় ওড়না ও ফ্রি সাইজ কাপড়",
               description:
                 "আড়াই গজ নামাজি ওড়না এবং যেকোনো বডি সাইজের জন্য পর্যাপ্ত কাপড়।",
             },
             {
+              id: "feat_3",
               title: "চেক করে নেওয়ার সুবিধা",
               description:
                 "ছবির সাথে মিল না থাকলে ডেলিভারি চার্জ ছাড়াই রিটার্ন করতে পারবেন।",
@@ -143,18 +181,20 @@ const MOCK_SITES: Record<string, SiteConfig> = {
           subtext: "স্টক সীমিত, দ্রুত আপনার অর্ডারটি বুক করুন।",
           submitLabel: "অর্ডার সম্পন্ন করুন",
           allowOnlinePayment: true,
+          fields: cloneDefaultOrderFields(),
         },
       },
     ],
-  },
+  }),
 };
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DATA_FILE = path.join(DATA_DIR, "sites.json");
-async function readStore(): Promise<Record<string, SiteConfig>> {
+
+async function readStore(): Promise<Record<string, SiteConfigInput>> {
   try {
     const raw = await readFile(DATA_FILE, "utf8");
-    return JSON.parse(raw) as Record<string, SiteConfig>;
+    return JSON.parse(raw) as Record<string, SiteConfigInput>;
   } catch {
     await mkdir(DATA_DIR, { recursive: true });
     await writeFile(DATA_FILE, JSON.stringify(MOCK_SITES, null, 2), "utf8");
@@ -186,14 +226,23 @@ export async function listSiteDomains(): Promise<string[]> {
   return Object.keys(store);
 }
 
-export async function saveSiteConfig(input: SiteConfig): Promise<SiteConfig> {
+export async function siteDomainExists(rawDomain: string): Promise<boolean> {
+  const key = rawDomain.trim().toLowerCase();
+  const store = await readStore();
+  return Object.hasOwn(store, key);
+}
+
+export async function saveSiteConfig(
+  input: SiteConfigInput,
+): Promise<SiteConfig> {
   const validated = SiteConfigSchema.parse(input);
   const key = validated.subdomain.trim().toLowerCase();
 
   const store = await readStore();
-  store[key] = { ...validated, subdomain: key };
+  const normalized: SiteConfig = { ...validated, subdomain: key };
+  store[key] = normalized;
 
   await mkdir(DATA_DIR, { recursive: true });
   await writeFile(DATA_FILE, JSON.stringify(store, null, 2), "utf8");
-  return store[key];
+  return normalized;
 }

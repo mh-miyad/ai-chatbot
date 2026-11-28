@@ -1,13 +1,21 @@
-import type { PageSection, SiteConfig } from "@/lib/site-schema";
 import { arrayMove } from "@dnd-kit/sortable";
 import { temporal } from "zundo";
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
+import {
+  cloneDefaultOrderFields,
+  type PageSection,
+  type SiteConfig,
+} from "@/lib/site-schema";
 
-type SectionType = PageSection["type"];
+export type SectionType = PageSection["type"];
 
-function createDefaultSection(type: SectionType): PageSection {
-  const id = `sec_${type}_${crypto.randomUUID().slice(0, 6)}`;
+function shortId(prefix: string): string {
+  return `${prefix}_${crypto.randomUUID().slice(0, 6)}`;
+}
+
+export function createDefaultSection(type: SectionType): PageSection {
+  const id = shortId(`sec_${type}`);
 
   switch (type) {
     case "hero":
@@ -31,16 +39,57 @@ function createDefaultSection(type: SectionType): PageSection {
           heading: "প্রোডাক্টের বিশেষ বৈশিষ্ট্য",
           items: [
             {
+              id: shortId("feat"),
               title: "প্রিমিয়াম কোয়ালিটি",
               description: "১০০% অরিজিনাল ও যাচাইকৃত পণ্য।",
             },
             {
+              id: shortId("feat"),
               title: "দ্রুত হোম ডেলিভারি",
               description: "সারা বাংলাদেশে ৪৮ ঘণ্টার মধ্যে ডেলিভারি।",
             },
             {
+              id: shortId("feat"),
               title: "ক্যাশ অন ডেলিভারি",
               description: "পণ্য হাতে পেয়ে টাকা পরিশোধের সুবিধা।",
+            },
+          ],
+        },
+      };
+    case "reviews":
+      return {
+        id,
+        type: "reviews",
+        props: {
+          heading: "সম্মানিত ক্রেতাদের মতামত",
+          subheading: "আমাদের পণ্য ব্যবহার করে ক্রেতারা যা বলছেন",
+          reviews: [
+            {
+              id: shortId("rev"),
+              author: "তানভীর আহমেদ",
+              location: "ধানমন্ডি, ঢাকা",
+              rating: 5,
+              comment:
+                "প্রোডাক্টের মান ছবির মতোই অসাধারণ। সময়মতো ডেলিভারি পেয়ে খুব খুশি হয়েছি।",
+              verified: true,
+            },
+            {
+              id: shortId("rev"),
+              author: "নুসরাত জাহান",
+              location: "চট্টগ্রাম",
+              rating: 5,
+              comment:
+                "কোনো অগ্রিম ছাড়াই অর্ডার করেছিলাম। হাতে পেয়ে চেক করে নিয়েছি, শতভাগ সন্তুষ্ট।",
+              verified: true,
+            },
+            {
+              id: shortId("rev"),
+              author: "রাকিবুল ইসলাম",
+              location: "সিলেট",
+              rating: 5,
+              comment:
+                "প্যাকেজিং ও সার্ভিস দুটোই প্রশংসনীয়। নিশ্চিন্তে অর্ডার করতে পারেন।",
+              verified: true,
             },
           ],
         },
@@ -54,9 +103,64 @@ function createDefaultSection(type: SectionType): PageSection {
           subtext: "কোনো অগ্রিম টাকা লাগবে না।",
           submitLabel: "অর্ডার কনফার্ম করুন",
           allowOnlinePayment: false,
+          fields: cloneDefaultOrderFields().map((field) => ({
+            ...field,
+            id: shortId("fld"),
+          })),
+        },
+      };
+    case "contact_delivery":
+      return {
+        id,
+        type: "contact_delivery",
+        props: {
+          heading: "যোগাযোগ ও ডেলিভারি নীতিমালা",
+          phone: "01711-000000",
+          whatsappNumber: "01711-000000",
+          facebookUrl: "https://facebook.com",
+          businessHours: "প্রতিদিন সকাল ৯টা থেকে রাত ১০টা",
+          deliveryTimeline: [
+            "ঢাকার ভেতরে ২৪ থেকে ৪৮ ঘণ্টার মধ্যে হোম ডেলিভারি",
+            "ঢাকার বাইরে ৪৮ থেকে ৭২ ঘণ্টার মধ্যে কুরিয়ার ডেলিভারি",
+            "ডেলিভারি ম্যানের সামনে পণ্য যাচাই করে নেওয়ার সুবিধা",
+          ],
+          returnPolicyTitle: "রিটার্ন ও রিপ্লেসমেন্ট নীতিমালা",
+          returnPolicy:
+            "পণ্য ক্ষতিগ্রস্ত বা অমিল হলে ডেলিভারি চার্জ ছাড়াই রিটার্ন অথবা দ্রুত ফ্রি রিপ্লেসমেন্ট পাবেন।",
         },
       };
   }
+}
+
+function cloneSectionWithFreshIds(section: PageSection): PageSection {
+  const cloned = structuredClone(section);
+  cloned.id = shortId(`sec_${cloned.type}`);
+
+  switch (cloned.type) {
+    case "features":
+      cloned.props.items = cloned.props.items.map((item) => ({
+        ...item,
+        id: shortId("feat"),
+      }));
+      break;
+    case "reviews":
+      cloned.props.reviews = cloned.props.reviews.map((review) => ({
+        ...review,
+        id: shortId("rev"),
+      }));
+      break;
+    case "order_form":
+      cloned.props.fields = cloned.props.fields.map((field) => ({
+        ...field,
+        id: shortId("fld"),
+      }));
+      break;
+    case "hero":
+    case "contact_delivery":
+      break;
+  }
+
+  return cloned;
 }
 
 interface EditorState {
@@ -79,6 +183,7 @@ interface EditorActions {
   addSection: (type: SectionType) => void;
   removeSection: (sectionId: string) => void;
   duplicateSection: (sectionId: string) => void;
+  moveSection: (sectionId: string, direction: "up" | "down") => void;
   reorderSections: (activeId: string, overId: string) => void;
 }
 
@@ -156,10 +261,20 @@ export const useEditorStore = create<EditorStore>()(
           if (!state.site) return;
           const idx = state.site.sections.findIndex((s) => s.id === sectionId);
           if (idx === -1) return;
-          const cloned = structuredClone(state.site.sections[idx]);
-          cloned.id = `sec_${cloned.type}_${crypto.randomUUID().slice(0, 6)}`;
+          const cloned = cloneSectionWithFreshIds(state.site.sections[idx]);
           state.site.sections.splice(idx + 1, 0, cloned);
           state.selectedSectionId = cloned.id;
+          state.isDirty = true;
+        }),
+
+      moveSection: (sectionId, direction) =>
+        set((state) => {
+          if (!state.site) return;
+          const idx = state.site.sections.findIndex((s) => s.id === sectionId);
+          if (idx === -1) return;
+          const targetIdx = direction === "up" ? idx - 1 : idx + 1;
+          if (targetIdx < 0 || targetIdx >= state.site.sections.length) return;
+          state.site.sections = arrayMove(state.site.sections, idx, targetIdx);
           state.isDirty = true;
         }),
 
@@ -182,9 +297,8 @@ export const useEditorStore = create<EditorStore>()(
         }),
     })),
     {
-      // শুধু site ডেটাই Undo/Redo হিস্ট্রিতে থাকবে
       partialize: (state) => ({ site: state.site }),
-      limit: 40,
+      limit: 50,
     },
   ),
 );

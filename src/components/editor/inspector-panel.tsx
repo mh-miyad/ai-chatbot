@@ -1,17 +1,28 @@
 "use client";
 
-import { useEditorStore } from "@/store/editor-store";
-import { Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useEditorStore } from "@/store/editor-store";
+import { OrderFieldsEditor } from "./order-fields-editor";
+import { ProductPricingEditor } from "./product-pricing-editor";
 
 const MATTE_SWATCHES = [
-  "#c2410c", // Burnt Orange
-  "#881337", // Deep Maroon
-  "#14532d", // Forest Green
-  "#1e3a8a", // Royal Slate Blue
-  "#18181b", // Matte Charcoal
-  "#7c2d12", // Terracotta
+  "#c2410c",
+  "#881337",
+  "#14532d",
+  "#1e3a8a",
+  "#18181b",
+  "#7c2d12",
 ];
+
+const SURFACE_SWATCHES = [
+  { hex: "#fafaf9", label: "Warm Stone" },
+  { hex: "#ffffff", label: "Crisp White" },
+  { hex: "#f4f4f5", label: "Cool Zinc" },
+  { hex: "#f5f5f4", label: "Matte Linen" },
+];
+
+const RATING_STARS = [1, 2, 3, 4, 5] as const;
 
 export function InspectorPanel() {
   const [tab, setTab] = useState<"section" | "product" | "theme">("section");
@@ -122,6 +133,7 @@ export function InspectorPanel() {
                       updateSection(selected.id, (sec) => {
                         if (sec.type === "features") {
                           sec.props.items.push({
+                            id: `feat_${crypto.randomUUID().slice(0, 6)}`,
                             title: "নতুন ফিচার",
                             description: "ফিচারের বিস্তারিত এখানে লিখুন।",
                           });
@@ -136,7 +148,7 @@ export function InspectorPanel() {
 
                 {selected.props.items.map((item, index) => (
                   <div
-                    key={index}
+                    key={item.id ?? `feat-idx-${index}`}
                     className="space-y-2 rounded-lg border border-zinc-800 bg-zinc-900 p-3"
                   >
                     <div className="flex items-center justify-between">
@@ -153,6 +165,7 @@ export function InspectorPanel() {
                           })
                         }
                         className="text-zinc-500 hover:text-red-400"
+                        aria-label={`Delete item ${index + 1}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -184,6 +197,340 @@ export function InspectorPanel() {
                 ))}
               </div>
             </div>
+          ) : selected.type === "reviews" ? (
+            <div className="space-y-4">
+              <Field
+                label="Section Heading"
+                value={selected.props.heading}
+                onChange={(val) =>
+                  updateSection(selected.id, (sec) => {
+                    if (sec.type === "reviews") sec.props.heading = val;
+                  })
+                }
+              />
+              <Field
+                label="Subheading"
+                value={selected.props.subheading}
+                onChange={(val) =>
+                  updateSection(selected.id, (sec) => {
+                    if (sec.type === "reviews") sec.props.subheading = val;
+                  })
+                }
+              />
+
+              <div className="space-y-3 border-t border-zinc-800 pt-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase text-zinc-400">
+                    Customer Reviews ({selected.props.reviews.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateSection(selected.id, (sec) => {
+                        if (sec.type === "reviews") {
+                          sec.props.reviews.push({
+                            id: `rev_${crypto.randomUUID().slice(0, 6)}`,
+                            author: "নতুন ক্রেতা",
+                            location: "ঢাকা",
+                            rating: 5,
+                            comment: "প্রোডাক্টের মান ও ডেলিভারি সার্ভিস খুবই ভালো।",
+                            verified: true,
+                          });
+                        }
+                      })
+                    }
+                    className="inline-flex items-center gap-1 rounded bg-zinc-800 px-2 py-1 text-xs text-zinc-200 hover:bg-zinc-700"
+                  >
+                    <Plus className="h-3 w-3" /> Add Review
+                  </button>
+                </div>
+
+                {selected.props.reviews.map((review, idx) => (
+                  <div
+                    key={review.id}
+                    className="space-y-2.5 rounded-lg border border-zinc-800 bg-zinc-900 p-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-zinc-400">
+                        Review #{idx + 1}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() =>
+                            updateSection(selected.id, (sec) => {
+                              if (sec.type !== "reviews" || idx === 0) return;
+                              const [moved] = sec.props.reviews.splice(idx, 1);
+                              sec.props.reviews.splice(idx - 1, 0, moved);
+                            })
+                          }
+                          className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white disabled:opacity-30"
+                          aria-label="Move review up"
+                        >
+                          <ArrowUp className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === selected.props.reviews.length - 1}
+                          onClick={() =>
+                            updateSection(selected.id, (sec) => {
+                              if (
+                                sec.type !== "reviews" ||
+                                idx >= sec.props.reviews.length - 1
+                              )
+                                return;
+                              const [moved] = sec.props.reviews.splice(idx, 1);
+                              sec.props.reviews.splice(idx + 1, 0, moved);
+                            })
+                          }
+                          className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white disabled:opacity-30"
+                          aria-label="Move review down"
+                        >
+                          <ArrowDown className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateSection(selected.id, (sec) => {
+                              if (sec.type === "reviews") {
+                                sec.props.reviews.splice(idx, 1);
+                              }
+                            })
+                          }
+                          className="rounded p-1 text-zinc-500 hover:bg-zinc-800 hover:text-red-400"
+                          aria-label="Delete review"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        value={review.author}
+                        placeholder="Author"
+                        onChange={(e) =>
+                          updateSection(selected.id, (sec) => {
+                            if (sec.type === "reviews") {
+                              sec.props.reviews[idx].author = e.target.value;
+                            }
+                          })
+                        }
+                        className="w-full rounded border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-xs text-white outline-none focus:border-orange-500"
+                      />
+                      <input
+                        type="text"
+                        value={review.location}
+                        placeholder="Location"
+                        onChange={(e) =>
+                          updateSection(selected.id, (sec) => {
+                            if (sec.type === "reviews") {
+                              sec.props.reviews[idx].location = e.target.value;
+                            }
+                          })
+                        }
+                        className="w-full rounded border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-xs text-white outline-none focus:border-orange-500"
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1">
+                        {RATING_STARS.map((star) => (
+                          <button
+                            key={star}
+                            type="button"
+                            onClick={() =>
+                              updateSection(selected.id, (sec) => {
+                                if (sec.type === "reviews") {
+                                  sec.props.reviews[idx].rating = star;
+                                }
+                              })
+                            }
+                            aria-label={`Set rating to ${star}`}
+                            className="p-0.5"
+                          >
+                            <Star
+                              className={`h-3.5 w-3.5 ${
+                                star <= review.rating
+                                  ? "fill-orange-500 text-orange-500"
+                                  : "text-zinc-600"
+                              }`}
+                            />
+                          </button>
+                        ))}
+                      </div>
+
+                      <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-zinc-300">
+                        <input
+                          type="checkbox"
+                          checked={review.verified}
+                          onChange={(e) =>
+                            updateSection(selected.id, (sec) => {
+                              if (sec.type === "reviews") {
+                                sec.props.reviews[idx].verified =
+                                  e.target.checked;
+                              }
+                            })
+                          }
+                          className="accent-orange-500"
+                        />
+                        Verified
+                      </label>
+                    </div>
+
+                    <textarea
+                      rows={2}
+                      value={review.comment}
+                      onChange={(e) =>
+                        updateSection(selected.id, (sec) => {
+                          if (sec.type === "reviews") {
+                            sec.props.reviews[idx].comment = e.target.value;
+                          }
+                        })
+                      }
+                      className="w-full rounded border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-white outline-none focus:border-orange-500"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : selected.type === "contact_delivery" ? (
+            <div className="space-y-4">
+              <Field
+                label="Section Heading"
+                value={selected.props.heading}
+                onChange={(val) =>
+                  updateSection(selected.id, (sec) => {
+                    if (sec.type === "contact_delivery")
+                      sec.props.heading = val;
+                  })
+                }
+              />
+              <Field
+                label="Hotline Phone"
+                value={selected.props.phone}
+                onChange={(val) =>
+                  updateSection(selected.id, (sec) => {
+                    if (sec.type === "contact_delivery") sec.props.phone = val;
+                  })
+                }
+              />
+              <Field
+                label="WhatsApp Number / Link"
+                value={selected.props.whatsappNumber}
+                onChange={(val) =>
+                  updateSection(selected.id, (sec) => {
+                    if (sec.type === "contact_delivery") {
+                      sec.props.whatsappNumber = val;
+                    }
+                  })
+                }
+              />
+              <Field
+                label="Facebook Page URL"
+                value={selected.props.facebookUrl}
+                onChange={(val) =>
+                  updateSection(selected.id, (sec) => {
+                    if (sec.type === "contact_delivery") {
+                      sec.props.facebookUrl = val;
+                    }
+                  })
+                }
+              />
+              <Field
+                label="Business Hours"
+                value={selected.props.businessHours}
+                onChange={(val) =>
+                  updateSection(selected.id, (sec) => {
+                    if (sec.type === "contact_delivery") {
+                      sec.props.businessHours = val;
+                    }
+                  })
+                }
+              />
+
+              <div className="space-y-2 border-t border-zinc-800 pt-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase text-zinc-400">
+                    Delivery Timeline ({selected.props.deliveryTimeline.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateSection(selected.id, (sec) => {
+                        if (sec.type === "contact_delivery") {
+                          sec.props.deliveryTimeline.push(
+                            "নতুন ডেলিভারি তথ্য যোগ করুন",
+                          );
+                        }
+                      })
+                    }
+                    className="inline-flex items-center gap-1 rounded bg-zinc-800 px-2 py-1 text-xs text-zinc-200 hover:bg-zinc-700"
+                  >
+                    <Plus className="h-3 w-3" /> Add
+                  </button>
+                </div>
+
+                {selected.props.deliveryTimeline.map((line, idx) => (
+                  <div
+                    key={`tl-${selected.id}-${idx}`}
+                    className="flex items-center gap-1.5"
+                  >
+                    <input
+                      type="text"
+                      value={line}
+                      onChange={(e) =>
+                        updateSection(selected.id, (sec) => {
+                          if (sec.type === "contact_delivery") {
+                            sec.props.deliveryTimeline[idx] = e.target.value;
+                          }
+                        })
+                      }
+                      className="flex-1 rounded border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-white outline-none focus:border-orange-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateSection(selected.id, (sec) => {
+                          if (sec.type === "contact_delivery") {
+                            sec.props.deliveryTimeline.splice(idx, 1);
+                          }
+                        })
+                      }
+                      className="rounded p-1.5 text-zinc-500 hover:bg-zinc-800 hover:text-red-400"
+                      aria-label={`Remove timeline bullet ${idx + 1}`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              <Field
+                label="Return Policy Title"
+                value={selected.props.returnPolicyTitle}
+                onChange={(val) =>
+                  updateSection(selected.id, (sec) => {
+                    if (sec.type === "contact_delivery") {
+                      sec.props.returnPolicyTitle = val;
+                    }
+                  })
+                }
+              />
+              <TextAreaField
+                label="Return / Replacement Policy"
+                value={selected.props.returnPolicy}
+                onChange={(val) =>
+                  updateSection(selected.id, (sec) => {
+                    if (sec.type === "contact_delivery") {
+                      sec.props.returnPolicy = val;
+                    }
+                  })
+                }
+              />
+            </div>
           ) : (
             <div className="space-y-4">
               <Field
@@ -213,72 +560,23 @@ export function InspectorPanel() {
                   })
                 }
               />
+
+              <OrderFieldsEditor
+                sectionId={selected.id}
+                fields={selected.props.fields}
+                onChangeFields={(nextFields) =>
+                  updateSection(selected.id, (sec) => {
+                    if (sec.type === "order_form") {
+                      sec.props.fields = nextFields;
+                    }
+                  })
+                }
+              />
             </div>
           ))}
 
-        {/* TAB 2: PRODUCT PRICING & DELIVERY */}
-        {tab === "product" && (
-          <div className="space-y-4">
-            <Field
-              label="Product Name"
-              value={site.product.name}
-              onChange={(val) =>
-                updateShopMeta((s) => {
-                  s.product.name = val;
-                })
-              }
-            />
-            <Field
-              label="Unit / Package Label"
-              value={site.product.unitLabel}
-              onChange={(val) =>
-                updateShopMeta((s) => {
-                  s.product.unitLabel = val;
-                })
-              }
-            />
-            <div className="grid grid-cols-2 gap-3">
-              <NumberField
-                label="Regular Price (৳)"
-                value={site.product.regularPrice}
-                onChange={(val) =>
-                  updateShopMeta((s) => {
-                    s.product.regularPrice = val;
-                  })
-                }
-              />
-              <NumberField
-                label="Offer Price (৳)"
-                value={site.product.offerPrice}
-                onChange={(val) =>
-                  updateShopMeta((s) => {
-                    s.product.offerPrice = val;
-                  })
-                }
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <NumberField
-                label="Inside Dhaka (৳)"
-                value={site.product.deliveryInsideDhaka}
-                onChange={(val) =>
-                  updateShopMeta((s) => {
-                    s.product.deliveryInsideDhaka = val;
-                  })
-                }
-              />
-              <NumberField
-                label="Outside Dhaka (৳)"
-                value={site.product.deliveryOutsideDhaka}
-                onChange={(val) =>
-                  updateShopMeta((s) => {
-                    s.product.deliveryOutsideDhaka = val;
-                  })
-                }
-              />
-            </div>
-          </div>
-        )}
+        {/* TAB 2: PRODUCT PRICING, PACKAGES, DELIVERY ZONES & PAYMENT */}
+        {tab === "product" && <ProductPricingEditor />}
 
         {/* TAB 3: THEME & SEO */}
         {tab === "theme" && (
@@ -294,14 +592,15 @@ export function InspectorPanel() {
             />
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-zinc-400">
+              <span className="block text-xs font-semibold uppercase text-zinc-400">
                 Brand Primary Color
-              </label>
+              </span>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 {MATTE_SWATCHES.map((hex) => (
                   <button
                     key={hex}
                     type="button"
+                    aria-label={`Select primary color ${hex}`}
                     onClick={() =>
                       updateShopMeta((s) => {
                         s.theme.primaryColor = hex;
@@ -317,6 +616,7 @@ export function InspectorPanel() {
                 ))}
                 <input
                   type="color"
+                  aria-label="Custom brand primary color"
                   value={site.theme.primaryColor}
                   onChange={(e) =>
                     updateShopMeta((s) => {
@@ -325,6 +625,36 @@ export function InspectorPanel() {
                   }
                   className="h-7 w-9 cursor-pointer rounded border border-zinc-700 bg-zinc-900"
                 />
+              </div>
+            </div>
+
+            <div>
+              <span className="block text-xs font-semibold uppercase text-zinc-400">
+                Matte Surface Background
+              </span>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {SURFACE_SWATCHES.map((swatch) => (
+                  <button
+                    key={swatch.hex}
+                    type="button"
+                    onClick={() =>
+                      updateShopMeta((s) => {
+                        s.theme.surfaceColor = swatch.hex;
+                      })
+                    }
+                    className={`flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-left text-xs ${
+                      site.theme.surfaceColor.toLowerCase() === swatch.hex
+                        ? "border-orange-500 bg-zinc-900 text-white"
+                        : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700"
+                    }`}
+                  >
+                    <span
+                      style={{ backgroundColor: swatch.hex }}
+                      className="h-4 w-4 rounded border border-zinc-600"
+                    />
+                    {swatch.label}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -363,16 +693,14 @@ function Field({
   onChange: (val: string) => void;
 }) {
   return (
-    <div>
-      <label className="block text-xs font-semibold uppercase text-zinc-400">
-        {label}
-      </label>
+    <label className="block text-xs font-semibold uppercase text-zinc-400">
+      {label}
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="mt-1.5 w-full rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white outline-none focus:border-orange-500"
       />
-    </div>
+    </label>
   );
 }
 
@@ -386,41 +714,14 @@ function TextAreaField({
   onChange: (val: string) => void;
 }) {
   return (
-    <div>
-      <label className="block text-xs font-semibold uppercase text-zinc-400">
-        {label}
-      </label>
+    <label className="block text-xs font-semibold uppercase text-zinc-400">
+      {label}
       <textarea
         rows={3}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="mt-1.5 w-full rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white outline-none focus:border-orange-500"
       />
-    </div>
-  );
-}
-
-function NumberField({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  onChange: (val: number) => void;
-}) {
-  return (
-    <div>
-      <label className="block text-xs font-semibold uppercase text-zinc-400">
-        {label}
-      </label>
-      <input
-        type="number"
-        min={0}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value) || 0)}
-        className="mt-1.5 w-full rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white outline-none focus:border-orange-500"
-      />
-    </div>
+    </label>
   );
 }

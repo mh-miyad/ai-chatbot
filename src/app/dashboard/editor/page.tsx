@@ -1,6 +1,6 @@
+import { Suspense } from "react";
 import { VisualEditor } from "@/components/editor/visual-editor";
 import { getSiteByDomain, listSiteDomains } from "@/lib/site-service";
-import { Suspense } from "react";
 
 interface EditorPageProps {
   searchParams: Promise<{ shop?: string }>;

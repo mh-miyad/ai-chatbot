@@ -1,10 +1,9 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
+import { RESERVED_SUBDOMAINS } from "@/lib/site-schema";
 
 const ROOT_DOMAIN = (
   process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "localhost:3000"
 ).toLowerCase();
-
-const RESERVED_SUBDOMAINS = new Set(["www", "app", "api", "admin"]);
 
 function getCleanHost(request: NextRequest): string {
   const rawHost =
