@@ -1,4 +1,6 @@
-import { cache } from "react";
+import { cacheLife, cacheTag } from "next/cache";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { SiteConfigSchema, type SiteConfig } from "./site-schema";
 
 const MOCK_SITES: Record<string, SiteConfig> = {
@@ -147,13 +149,51 @@ const MOCK_SITES: Record<string, SiteConfig> = {
   },
 };
 
-export const getSiteByDomain = cache(
-  async (rawDomain: string): Promise<SiteConfig | null> => {
-    const key = decodeURIComponent(rawDomain).trim().toLowerCase();
-    const record = MOCK_SITES[key];
+const DATA_DIR = path.join(process.cwd(), "data");
+const DATA_FILE = path.join(DATA_DIR, "sites.json");
+async function readStore(): Promise<Record<string, SiteConfig>> {
+  try {
+    const raw = await readFile(DATA_FILE, "utf8");
+    return JSON.parse(raw) as Record<string, SiteConfig>;
+  } catch {
+    await mkdir(DATA_DIR, { recursive: true });
+    await writeFile(DATA_FILE, JSON.stringify(MOCK_SITES, null, 2), "utf8");
+    return { ...MOCK_SITES };
+  }
+}
 
-    if (!record) return null;
+export async function getSiteByDomain(
+  rawDomain: string,
+): Promise<SiteConfig | null> {
+  "use cache";
+  const key = decodeURIComponent(rawDomain).trim().toLowerCase();
+  cacheTag(`site-${key}`);
+  cacheLife("hours");
 
-    return SiteConfigSchema.parse(record);
-  },
-);
+  const store = await readStore();
+  const record = store[key];
+  if (!record) return null;
+
+  return SiteConfigSchema.parse(record);
+}
+
+export async function listSiteDomains(): Promise<string[]> {
+  "use cache";
+  cacheTag("sites-list");
+  cacheLife("hours");
+
+  const store = await readStore();
+  return Object.keys(store);
+}
+
+export async function saveSiteConfig(input: SiteConfig): Promise<SiteConfig> {
+  const validated = SiteConfigSchema.parse(input);
+  const key = validated.subdomain.trim().toLowerCase();
+
+  const store = await readStore();
+  store[key] = { ...validated, subdomain: key };
+
+  await mkdir(DATA_DIR, { recursive: true });
+  await writeFile(DATA_FILE, JSON.stringify(store, null, 2), "utf8");
+  return store[key];
+}
